@@ -211,6 +211,7 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 .txbox summary::after{content:"▾";margin-left:auto;font-size:20px;color:var(--wood);transition:transform .2s}
 .txbox[open] summary::after{transform:rotate(180deg)}
 .txbox .list{margin-top:10px}
+.muleimg{width:130px;flex:none;object-fit:contain}
 </style>
 </head>
 <body data-v="tresor">
@@ -597,7 +598,7 @@ function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.fl
  </div>
  <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Eau</th><th>Rations</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
  ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${img(m.face,'av sm')}${esc(m.name)}</button></td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
- <tr><td><button class="lnk" data-vt="mule">Tu</button></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
+ <tr><td><button class="lnk" data-vt="mule">${img('portraits/tu-visage.webp','av sm')}Tu</button></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
  </tbody></table></div>
  <div class="btn-row"><button data-w="full">Remplir le tonneau</button><button id="fillAll">Remplir toutes les outres</button></div>
  <div class="day"><button class="pri" id="endDay">Fin de journée de voyage</button>
@@ -616,7 +617,7 @@ function panelCommun(v){return `<div class="viv">
 function panelMule(v){const inCart=items.filter(i=>(i.holder||COMMON)==='Chariot'),onMule=items.filter(i=>i.holder==='Mule');
  const li=a=>a.length?a.map(i=>`${esc(i.name)} ×${esc(i.qty)}`).join(', '):'rien pour l\'instant';
  return `<div class="hero">${img('portraits/charrette.webp','full')}<h3 class="pname">Tu & la charrette</h3></div><div class="viv">
- <div class="barrel-box">${MULE}<div><div class="t big">Tu, la mule</div><div class="note">Boit ${r1v(v.muleNeed)} L par jour au tonneau</div><div class="btn-row"><button data-mw="1">Abreuver (−${r1v(v.muleNeed)} L)</button></div></div></div>
+ <div class="barrel-box">${img('portraits/tu.webp','muleimg')}<div><div class="t big">Tu, la mule</div><div class="note">Boit ${r1v(v.muleNeed)} L par jour au tonneau</div><div class="btn-row"><button data-mw="1">Abreuver (−${r1v(v.muleNeed)} L)</button></div></div></div>
  <div class="ration-box"><div class="note">Fourrage (en jours)</div>${ctr('v:fodder',v.fodder,0.5,[[-1,'Nourrir (−1)'],[1,'+1'],[10,'+10']])}</div>
  </div>
  <h3>Charge</h3><div class="list">${loadRows()}</div>
@@ -630,7 +631,7 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  <div class="ration-box"><div class="note">Autre consommable à suivre</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}</div>
  </div>`}
 function renderViv(){const v=V(),ms=msort();
- const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette'},{id:'commun',l:'Commun'}];
+ const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette',f:'portraits/tu-visage.webp'},{id:'commun',l:'Commun'}];
  const cur=tabs.some(t=>t.id===vtab)?vtab:'recap';
  $('vtabs').innerHTML=tabs.map(t=>`<button class="chip" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}">${img(t.f,'av xs')}${esc(t.l)}</button>`).join('');
  const ae=document.activeElement;if(ae&&$('vpanel').contains(ae)&&ae.tagName==='INPUT')return;
