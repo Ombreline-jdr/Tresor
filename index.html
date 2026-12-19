@@ -181,9 +181,11 @@ nav button{z-index:0}
 #install img{width:40px;height:40px;border-radius:10px}
 #install div{flex:1;font-size:15px;line-height:1.3}
 @media(display-mode:standalone){#install{display:none!important}}
+body:not([data-v=tresor]) #purse,body:not([data-v=tresor]) .total,body:not([data-v=tresor]) header .sub{display:none}
+body:not([data-v=tresor]) header{padding-bottom:14px}
 </style>
 </head>
-<body>
+<body data-v="tresor">
 <header><div>
 <div class="sign"><small>Bienvenue dans le</small><h1>Trésor du groupe</h1></div>
 <p class="sub" id="status">Chargement de la bourse commune…</p>
@@ -382,7 +384,7 @@ function render(){
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  document.querySelectorAll('nav button').forEach(x=>x.toggleAttribute('aria-current',x===b));
  document.querySelectorAll('nav button[aria-current]').forEach(x=>x.setAttribute('aria-current','page'));
- document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+b.dataset.v));scrollTo(0,0)});
+ document.body.dataset.v=b.dataset.v;document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+b.dataset.v));scrollTo(0,0)});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 
 /* ---------- coins dialog ---------- */
