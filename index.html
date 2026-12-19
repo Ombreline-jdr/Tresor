@@ -212,6 +212,7 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 .txbox[open] summary::after{transform:rotate(180deg)}
 .txbox .list{margin-top:10px}
 .muleimg{width:130px;flex:none;object-fit:contain}
+.quiver{width:84px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.3))}
 </style>
 </head>
 <body data-v="tresor">
@@ -631,7 +632,7 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  return `<div class="viv">
  <div class="barrel-box">${skinSvg(esc(m.id),Math.max(0,Math.min(1,l/v.skinCap)))}<div><div class="note">Eau dans l'outre (L)</div>${ctr('m:'+m.id+':skin',l,0.5,[[-0.5,'Boire ½ L'],[-1,'Boire 1 L']],'/ '+r1v(v.skinCap)+' L')}<div class="btn-row"><button data-fill="${esc(m.id)}">Remplir au tonneau</button></div></div></div>
  <div class="ration-box"><div class="note">Rations</div>${rIcons(m.rat,20)}${ctr('m:'+m.id+':rat',m.rat,0.5,[[-0.5,'Manger ½'],[-1,'Manger 1'],[1,'+1']])}<div class="btn-row"><button data-take="${esc(m.id)}">Prendre 1 dans le commun</button></div></div>
- ${cons.map(c=>`<div class="ration-box"><div class="note" style="display:flex;justify-content:space-between;align-items:center">${esc(c.name)}<button class="ghost" data-rmc="${esc(m.id)}:${esc(c.id)}" aria-label="Retirer ${esc(c.name)}" style="min-height:36px">✕</button></div>${ctr('m:'+m.id+':c:'+c.id,c.n,1,[[-1,'−1'],[1,'+1'],[10,'+10']])}</div>`).join('')}
+ ${cons.map(c=>{const fl=/fl[eè]ch/i.test(c.name),box=`<div class="note" style="display:flex;justify-content:space-between;align-items:center">${esc(c.name)}<button class="ghost" data-rmc="${esc(m.id)}:${esc(c.id)}" aria-label="Retirer ${esc(c.name)}" style="min-height:36px">✕</button></div>${ctr('m:'+m.id+':c:'+c.id,c.n,1,[[-1,'−1'],[1,'+1'],[10,'+10']])}`;return fl?`<div class="ration-box barrel-box">${img('portraits/carquois.webp','quiver')}<div style="flex:1">${box}</div></div>`:`<div class="ration-box">${box}</div>`}).join('')}
  <div class="ration-box"><div class="note">Autre consommable à suivre</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}</div>
  </div>`}
 function renderViv(){const v=V(),ms=msort();
