@@ -76,6 +76,8 @@ main{padding:0 16px}
 .barrel-box,.ration-box,.skin{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .barrel-box{display:flex;gap:14px;align-items:center}
 .barrel-box svg{width:110px;flex:none}
+.barrel-box svg.brl{width:130px}
+.sup svg.brl{width:68px}
 .big{font-size:20px}.big b{font-size:34px;color:var(--gold2);font-variant-numeric:tabular-nums}
 .btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .btn-row button{padding:6px 12px}
@@ -129,9 +131,9 @@ dialog h2{margin:0 0 6px}
 body{background:var(--bg) radial-gradient(circle at 20% 10%,#f7ecd2 0,transparent 40%),radial-gradient(circle at 85% 60%,#e8d4a8 0,transparent 45%);background-attachment:fixed}
 h1,h2,h3{font-family:"IM Fell English SC",Cinzel,Georgia,serif;font-weight:400}
 header{background:var(--forest) radial-gradient(120% 100% at 90% 0%,var(--forest2) 0,transparent 60%);color:var(--cream);padding:18px 16px 20px;border-bottom:6px solid #6a8f4e;border-radius:0 0 26px 26px;box-shadow:0 6px 18px rgba(40,30,10,.25)}
-.sign{display:inline-block;background:linear-gradient(#a0693c,#7c4e2a);border:3px solid #5a361b;border-radius:14px;padding:8px 18px 10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 4px 0 #4a2c15;text-align:center}
-.sign small{display:block;font-size:13px;color:#f3dfb8;letter-spacing:.02em}
-h1{color:#fff3d6;font-size:clamp(28px,7vw,42px)}
+.sign{display:block;width:100%;background:linear-gradient(#a0693c,#7c4e2a);border:3px solid #5a361b;border-radius:14px;padding:8px 18px 10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 4px 0 #4a2c15;text-align:center}
+.sign small{display:block;font-size:15px;color:#f3dfb8;letter-spacing:.02em}
+h1{color:#fff3d6;font-size:clamp(24px,6.6vw,40px)}
 header .sub,header .coin span,header .note{color:#d7e3c8}
 header .total b{color:#ffd76a}
 .purse{background:rgba(0,0,0,.14);border-radius:18px;padding:10px 6px}
@@ -185,7 +187,7 @@ body:not([data-v=tresor]) #purse,body:not([data-v=tresor]) .total,body:not([data
 body:not([data-v=tresor]) header{padding-top:10px;padding-bottom:10px}
 body:not([data-v=tresor]) .sign small{display:none}
 body:not([data-v=tresor]) .sign{padding:4px 14px 6px}
-body:not([data-v=tresor]) .sign h1{font-size:22px}
+body:not([data-v=tresor]) .sign h1{font-size:clamp(18px,5.4vw,24px)}
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--wood);flex:none;background:var(--bg2)}
 .av.sm{width:30px;height:30px;vertical-align:middle;margin-right:8px}
 .av.xs{width:24px;height:24px;border-width:1.5px;margin:-4px 6px -4px -6px;vertical-align:middle}
@@ -251,7 +253,7 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 </head>
 <body data-v="tresor">
 <header><div>
-<div class="sign"><small>Bienvenue dans le</small><h1>Trésor du groupe</h1></div>
+<div class="sign"><small>Bienvenue dans</small><h1>le Tricount des aventuriers</h1></div>
 <p class="sub" id="status">Chargement de la bourse commune…</p>
 <div id="purse" class="purse" aria-label="Pièces du groupe"></div>
 <p class="total">Valeur totale : <b id="tot">0 po</b> <span class="note" id="totItems"></span></p>
@@ -598,7 +600,8 @@ async function saveViv(n){n={water:rnd(n.water),cap:n.cap,rations:rnd(n.rations)
 async function saveM(m,f){const {id,...rest}=m;await save('members',id,{...rest,...f})}
 const msort=()=>[...members].sort((a,b)=>a.at-b.at);
 const BAR='M20 12 Q8 75 20 138 L100 138 Q112 75 100 12 Z';
-function barrelSvg(p){const h=126*p,y=138-h;return `<svg viewBox="0 0 120 150" aria-hidden="true"><defs><clipPath id="bclip"><path d="${BAR}"/></clipPath></defs><path d="${BAR}" fill="#5a3a22"/><g clip-path="url(#bclip)"><rect x="0" y="${y}" width="120" height="${h}" fill="#3fa9d8"/><rect x="0" y="${y}" width="120" height="${p?4:0}" fill="#8fd8f5"/></g><path d="${BAR}" fill="none" stroke="#2c1a0e" stroke-width="4"/><path d="M14 40 H106 M11 75 H109 M14 110 H106" stroke="#b9b2a6" stroke-width="5"/></svg>`}
+let bN=0;const BODY='M24 228 C6 130 62 44 140 40 L380 12 C440 14 462 100 456 190 C450 240 436 268 410 284 L180 342 C104 350 44 306 24 228 Z';
+function barrelSvg(p){const id='bc'+(++bN),y=344-p*334;return `<svg viewBox="0 0 480 388" aria-hidden="true" class="brl"><defs><clipPath id="${id}"><path d="${BODY}"/></clipPath></defs><image href="portraits/tonneau.webp" width="480" height="388"/><g clip-path="url(#${id})"><rect x="0" y="${y}" width="480" height="${388-y}" fill="#2f8fc4" fill-opacity=".55"/><rect x="0" y="${y}" width="480" height="${p>0?6:0}" fill="#9fdcf7" fill-opacity=".85"/></g></svg>`}
 const SK='M45 22 C42 32 38 40 31 47 C15 58 9 78 15 93 C21 106 55 106 62 93 C69 78 64 58 55 46 C55 37 57 29 58 22 Z';
 function skinSvg(id,p){const y0=30,y1=103,top=y1-(y1-y0)*p,R='#6b3b1f';
  const rope=(d,w=2.4)=>`<path d="${d}" fill="none" stroke="${R}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a8693a" stroke-width="${w*.45}" stroke-dasharray="1.6 1.6"/>`;
