@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trésor du groupe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#2f4a2a">
+<script>window.fbReady=new Promise(r=>window._fbResolve=r);</script>
+<script type="module">
+const CONFIG={apiKey:"AIzaSyAhWBuf4Oqw_tVdc7owHuOqV0Z1oOHGYo4",authDomain:"tresor-groupe.firebaseapp.com",projectId:"tresor-groupe",storageBucket:"tresor-groupe.firebasestorage.app",messagingSenderId:"987123408277",appId:"1:987123408277:web:f3683265962e074583ea9c"};
+const G='3q2nuedvo1mmcetdnawpu0';
+if(!CONFIG){window._fbResolve(null)}else{try{
+ const A=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js');
+ const F=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js');
+ const fs=F.getFirestore(A.initializeApp(CONFIG));
+ const base='groupes/'+G+'/';
+ window._fbResolve({
+  collection:c=>({onSnapshot:(ok,err)=>F.onSnapshot(F.collection(fs,base+c),ok,err)}),
+  doc:p=>({set:o=>F.setDoc(F.doc(fs,base+p),o),delete:()=>F.deleteDoc(F.doc(fs,base+p))})
+ })}catch(e){console.error(e);window._fbResolve(null)}}
+</script>
+<style>
+:root{color-scheme:light;--bg:#efe2c2;--bg2:#e6d4ac;--card:#fbf4e1;--line:#d6bf91;--ink:#3a2816;--mute:#7a6446;--gold:#c8901a;--gold2:#8f5f08;--teal:#2e7a52;--red:#b0402c;--forest:#2f4a2a;--forest2:#3f6236;--wood:#8a5a33;--cream:#f6eedd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,7vw,46px);color:var(--gold2)}
+h2{font-size:22px;margin:28px 0 12px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.pri{background:var(--gold);color:#2a1a05;border-color:var(--gold);font-weight:700}
+.ghost{background:transparent}
+.dang{color:var(--red);border-color:var(--red);background:transparent}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+header{background:radial-gradient(120% 90% at 80% 0%,#4a2d6e 0%,var(--bg) 70%);padding:22px 16px 18px}
+main,header>div{max-width:900px;margin:0 auto}
+main{padding:0 16px}
+.sub{color:var(--mute);margin:6px 0 0}
+.banner{background:#4a2d2d;border:1px solid var(--red);border-radius:12px;padding:10px 14px;margin:14px 0;font-size:15px}
+.hidden{display:none!important}
+/* coins */
+.purse{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.coin{display:flex;flex-direction:column;align-items:center;text-align:center}
+.coin svg{width:100%;max-width:84px;height:auto}
+.coin b{font-size:clamp(18px,5vw,26px);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:4px}
+.coin span{font-size:13px;color:var(--mute)}
+.total{margin:16px 0 0;font-size:18px}
+.total b{color:var(--gold2);font-size:24px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+/* lists */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.row .main{flex:1}
+.row .t{font-weight:700}
+.row .m{font-size:14px;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{min-width:44px;padding:0}
+.qty b{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.pos{color:var(--teal)}.neg{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{min-height:36px;padding:4px 12px;border-radius:99px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--gold);color:#2a1a05;border-color:var(--gold)}
+.empty{color:var(--mute);text-align:center;padding:24px 8px;border:1px dashed var(--line);border-radius:14px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--mute);margin-left:6px;white-space:nowrap}
+.viv{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.barrel-box,.ration-box,.skin{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.barrel-box{display:flex;gap:14px;align-items:center}
+.barrel-box svg{width:110px;flex:none}
+.big{font-size:20px}.big b{font-size:34px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn-row button{padding:6px 12px}
+.rations{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:24px}
+.rations i{width:22px;height:16px;border-radius:4px;background:#b9874a;box-shadow:inset 0 -4px 0 #7d5326;display:block}
+.rations span{font-size:14px;color:var(--mute);align-self:center}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.skin{text-align:center}
+.skin svg{width:64px;height:auto}
+.skin .t{font-weight:700}
+.skin .btn-row{justify-content:center}
+.skin.dry svg{opacity:.55}
+.day{margin-top:22px}
+.day .pri{width:100%;font-size:18px;min-height:52px}
+details{margin-top:22px;background:var(--card);border-radius:14px;padding:12px 14px}
+summary{cursor:pointer;min-height:32px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){#water,#water2{transition:y .6s,height .6s}.skin path.lvl{transition:all .5s}}
+.rations i.h{width:11px}
+.vt{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.vt .chip{flex:none}
+.ctr{display:flex;gap:6px;align-items:center;margin-top:8px}.ctr input[type=number]{width:96px;text-align:center;font-size:20px;font-weight:700}
+.recap-hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.rt{width:100%;border-collapse:collapse;margin:14px 0;background:var(--card);border-radius:14px;overflow:hidden}
+.rt th,.rt td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt th{font-size:13px;color:var(--mute);font-weight:500}
+.lnk{background:none;border:0;padding:0;min-height:36px;color:var(--gold2);font-weight:700;text-decoration:underline}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mule{width:100px;flex:none}.skn{width:72px;flex:none}
+h3{font-family:Cinzel,Georgia,serif;font-size:18px;margin:20px 0 8px}.pname{font-size:24px;margin:4px 0 12px;color:var(--gold2)}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--mute);padding:4px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--gold2)}
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);padding:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px)}
+dialog::backdrop{background:rgba(10,5,20,.7)}
+dialog h2{margin:0 0 6px}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cg label{text-align:center;margin:8px 0 2px}
+.cg input{text-align:center;padding:8px 4px}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:var(--red);font-size:15px;margin:8px 0 0;min-height:1em}
+.note{font-size:14px;color:var(--mute)}
+.share{background:var(--card);border-radius:12px;padding:12px;margin-top:10px}
+.share b{color:var(--gold2)}
+.mem{display:flex;flex-wrap:wrap;gap:8px}
+.mem label{display:flex;gap:6px;align-items:center;margin:0;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;color:var(--ink);font-size:15px;min-height:40px}
+.mem input{width:auto;min-height:0}
+@media(prefers-reduced-motion:no-preference){.coin b{transition:color .3s}}
+/* --- DA parchemin & forêt --- */
+body{background:var(--bg) radial-gradient(circle at 20% 10%,#f7ecd2 0,transparent 40%),radial-gradient(circle at 85% 60%,#e8d4a8 0,transparent 45%);background-attachment:fixed}
+h1,h2,h3{font-family:"IM Fell English SC",Cinzel,Georgia,serif;font-weight:400}
+header{background:var(--forest) radial-gradient(120% 100% at 90% 0%,var(--forest2) 0,transparent 60%);color:var(--cream);padding:18px 16px 20px;border-bottom:6px solid #6a8f4e;border-radius:0 0 26px 26px;box-shadow:0 6px 18px rgba(40,30,10,.25)}
+.sign{display:inline-block;background:linear-gradient(#a0693c,#7c4e2a);border:3px solid #5a361b;border-radius:14px;padding:8px 18px 10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 4px 0 #4a2c15;text-align:center}
+.sign small{display:block;font-size:13px;color:#f3dfb8;letter-spacing:.02em}
+h1{color:#fff3d6;font-size:clamp(28px,7vw,42px)}
+header .sub,header .coin span,header .note{color:#d7e3c8}
+header .total b{color:#ffd76a}
+.purse{background:rgba(0,0,0,.14);border-radius:18px;padding:10px 6px}
+h2{display:table;font-size:21px;background:linear-gradient(#f1dcab,#e2c487);color:#4a3015;padding:6px 26px 7px;margin:26px 0 12px;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);text-shadow:0 1px 0 #fff6dc}
+.row,.barrel-box,.ration-box,.recap-hero,details,.rt,.share{background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 3px 0 rgba(120,90,40,.15)}
+button{background:#fffaf0;border:2px solid var(--line);color:var(--ink)}
+button:hover{border-color:var(--wood)}
+.pri{background:var(--forest2);border-color:var(--forest);color:var(--cream)}
+.chip[aria-pressed=true]{background:var(--forest2);border-color:var(--forest);color:var(--cream)}
+input,select,textarea{background:#fffaf0;border:2px solid var(--line)}
+.ctr input[type=number]{color:var(--gold2)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:var(--forest2)}
+nav{background:var(--forest);border-top:4px solid #6a8f4e}
+nav button{background:transparent;border:0;color:#c9d8b6}
+nav button[aria-current=page]{color:#ffd76a}
+dialog{background:var(--card);color:var(--ink);border:3px solid var(--wood)}
+dialog::backdrop{background:rgba(40,28,10,.55)}
+.banner{background:#f6dcc8;border-color:var(--red)}
+.tag{background:var(--bg2)}
+.lnk{color:var(--forest2);background:none;border:0}
+.big b,.pname{color:var(--gold2)}
+.recap-hero .big b{font-size:44px}
+.rt th{background:var(--bg2);color:#5a4024}
+.empty{background:rgba(255,250,235,.5)}
+.medal{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,#d9a520 60%,#9a6b0c);border:3px solid #7a520a;color:#4a3005;font:700 15px/1 Cinzel,serif;box-shadow:0 2px 0 #5a3c06;flex:none;text-align:center}
+.medal.sv{background:radial-gradient(circle at 35% 30%,#fff,#c3c8cf 60%,#7d838c);border-color:#5f656d;color:#30343a}
+.medal.cu{background:radial-gradient(circle at 35% 30%,#ffd2ad,#c9733c 60%,#7a3e18);border-color:#5e2e10;color:#3a1a06}
+.medal small{display:block;font-size:10px}
+.coin.none b{opacity:.5}.coin.none span{opacity:.7}
+.cbar{width:70%;height:6px;border-radius:9px;background:rgba(0,0,0,.25);margin-top:6px;overflow:hidden}.cbar i{display:block;height:100%;border-radius:9px}
+</style>
+</head>
+<body>
+<header><div>
+<div class="sign"><small>Bienvenue dans le</small><h1>Trésor du groupe</h1></div>
+<p class="sub" id="status">Chargement de la bourse commune…</p>
+<div id="purse" class="purse" aria-label="Pièces du groupe"></div>
+<p class="total">Valeur totale : <b id="tot">0 po</b> <span class="note" id="totItems"></span></p>
+</div></header>
+
+<main>
+<div id="banner" class="banner hidden"></div>
+
+<section id="v-tresor">
+<div class="acts">
+<button class="pri" id="bAdd">Ajouter</button>
+<button id="bPay">Dépenser</button>
+<button id="bSplit">Partager</button>
+</div>
+<h2>Derniers mouvements</h2>
+<div id="lastTx" class="list"></div>
+</section>
+
+<section id="v-materiel" class="hidden">
+<h2>Matériel commun</h2>
+<div id="load" class="list" style="margin-bottom:14px"></div>
+<div id="holders" class="chips"></div>
+<div id="cats" class="chips"></div>
+<div id="items" class="list"></div>
+<div class="btns"><button class="pri" id="bItem">Nouvel objet</button></div>
+</section>
+
+<section id="v-vivres" class="hidden">
+<h2>Vivres</h2>
+<div id="vtabs" class="chips vt" role="tablist" aria-label="Qui"></div>
+<div id="vpanel"></div>
+<p id="dayMsg" class="share hidden" role="status"></p>
+</section>
+
+<section id="v-journal" class="hidden">
+<h2>Journal</h2>
+<div id="allTx" class="list"></div>
+</section>
+
+<section id="v-groupe" class="hidden">
+<h2>Membres du groupe</h2>
+<p class="note">Leurs noms servent à dire qui porte un objet et qui a fait un mouvement.</p>
+<div id="members" class="list"></div>
+<form id="fMem" class="btns" style="justify-content:stretch">
+<input id="memName" placeholder="Nom du personnage" style="flex:1" autocomplete="off">
+<button class="pri" type="submit">Ajouter</button>
+</form>
+<label for="me">Sur cet appareil, je joue</label>
+<select id="me"></select>
+<h2>Mule et chariot</h2>
+<p class="note">Charge maximale de chacun, en kg, selon vos règles. Laisse vide pour ne pas suivre la charge.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><label for="capChariot">Chariot (kg)</label><input id="capChariot" type="number" min="0" inputmode="numeric"></div>
+<div><label for="capMule">Mule (kg)</label><input id="capMule" type="number" min="0" inputmode="numeric"></div>
+</div>
+<h2>Taux de change</h2>
+<p class="note">1 po = 10 pa = 100 pc. Quand une dépense manque de petite monnaie, l'appli casse automatiquement une pièce plus grosse.</p>
+</section>
+</main>
+
+<nav aria-label="Sections">
+<button data-v="tresor" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></svg>Trésor</button>
+<button data-v="materiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Matériel</button>
+<button data-v="vivres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h10q2 9 0 18H7q-2-9 0-18z"/><path d="M5.5 9h13M5.5 15h13"/></svg>Vivres</button>
+<button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h10l3 3v15H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>Journal</button>
+<button data-v="groupe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.5 1-4.5 3-5 2 .5 3 2.5 3 5"/></svg>Groupe</button>
+</nav>
+
+<dialog id="dCoins"><form id="fCoins" method="dialog">
+<h2 id="dcTitle">Ajouter au trésor</h2>
+<p class="note" id="dcNote"></p>
+<div class="cg" id="cgIn"></div>
+<label for="cLabel">Pour quoi ?</label>
+<input id="cLabel" placeholder="Ex. récompense du bourgmestre" autocomplete="off">
+<label for="cWho">Qui ?</label>
+<select id="cWho"></select>
+<p class="err" id="cErr"></p>
+<div class="btns"><button type="button" class="ghost" data-close>Annuler</button><button class="pri" type="submit" id="cOk">Valider</button></div>
+</form></dialog>
+
+<dialog id="dSplit"><form id="fSplit" method="dialog">
+<h2>Partager le butin</h2>
+<p class="note">Choisis qui reçoit une part. Le calcul part de la valeur totale du trésor, ou d'un montant que tu indiques.</p>
+<div class="mem" id="splitMem"></div>
+<label><input type="checkbox" id="sKeep" style="width:auto;min-height:0"> Garder une part pour la caisse commune</label>
+<label for="sAmt">Montant à partager (po, vide = tout le trésor)</label>
+<input id="sAmt" type="number" min="0" step="0.01" inputmode="decimal">
+<div class="share" id="sRes"></div>
+<p class="err" id="sErr"></p>
+<div class="btns"><button type="button" class="ghost" data-close>Fermer</button><button class="pri" type="submit" id="sOk">Retirer les parts du trésor</button></div>
+</form></dialog>
+
+<dialog id="dItem"><form id="fItem" method="dialog">
+<h2 id="diTitle">Nouvel objet</h2>
+<label for="iName">Objet</label>
+<input id="iName" required placeholder="Ex. corde en chanvre (15 m)" autocomplete="off">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><label for="iQty">Quantité</label><input id="iQty" type="number" min="0" value="1" inputmode="numeric"></div>
+<div><label for="iVal">Valeur unitaire (po)</label><input id="iVal" type="number" min="0" step="0.01" inputmode="decimal"></div>
+</div>
+<label for="iW">Poids unitaire (kg)</label><input id="iW" type="number" min="0" step="0.1" inputmode="decimal">
+<label for="iCat">Catégorie</label>
+<select id="iCat"></select>
+<label for="iHolder">Qui le porte ?</label>
+<select id="iHolder"></select>
+<label for="iNote">Notes</label>
+<textarea id="iNote" rows="2" placeholder="Effets, charges restantes, où on l'a trouvé…"></textarea>
+<p class="err" id="iErr"></p>
+<div class="btns"><button type="button" class="dang hidden" id="iDel">Supprimer</button><span style="flex:1"></span><button type="button" class="ghost" data-close>Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dLabel"><form id="fLabel" method="dialog">
+<h2>Modifier le mouvement</h2>
+<label for="lLabel">Pour quoi ?</label>
+<input id="lLabel" autocomplete="off">
+<label for="lWho">Qui ?</label>
+<select id="lWho"></select>
+<div class="btns"><button type="button" class="ghost" data-close>Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dConfirm"><form method="dialog">
+<h2>Annuler ce mouvement ?</h2>
+<p id="cfTxt" class="note"></p>
+<div class="btns"><button type="button" class="ghost" data-close>Non</button><button type="button" class="dang" id="cfOk">Oui, l'annuler</button></div>
+</form></dialog>
+
+<script>
+{
+const COINS=[
+ {k:'po',n:'Or',cp:100,f:'#f2b631',s:'#a8740c'},
+ {k:'pa',n:'Argent',cp:10,f:'#c9ced6',s:'#7c838f'},
+ {k:'pc',n:'Cuivre',cp:1,f:'#d9814a',s:'#8a4a22'}];
+const CATS=['Équipement','Consommable','Magique','Trésor','Monture & véhicule','Autre'];
+const COMMON='Chariot',CARRIERS=['Chariot','Mule'],LEGACY='Coffre commun';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let db=null,tx=[],items=[],members=[],cap={},viv={},cat='Tout',hold='Tous',editId=null,mode='add',pendingDel=null,local=false;
+
+const fmtCp=cp=>{const po=cp/100;return (Math.round(po*100)/100).toLocaleString('fr-FR')+' po'};
+const zero=()=>Object.fromEntries(COINS.map(c=>[c.k,0]));
+function purse(){const p=zero();for(const t of tx)for(const c of COINS)p[c.k]+=+(t.c?.[c.k]||0);return p}
+const cpOf=p=>COINS.reduce((s,c)=>s+(p[c.k]||0)*c.cp,0);
+const coinStr=c=>COINS.filter(x=>c[x.k]).map(x=>(c[x.k]>0&&'+'||'')+c[x.k].toLocaleString('fr-FR')+' '+x.k).join(' · ');
+function coinSvg(c,n){const k=n>0?Math.min(9,1+Math.floor(Math.log10(n)*2.6)):0;
+ if(!k)return `<svg viewBox="0 0 60 90" aria-hidden="true"><ellipse cx="30" cy="74" rx="24" ry="8" fill="none" stroke="#d7e3c8" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/><text x="30" y="78" font-size="9" text-anchor="middle" fill="#d7e3c8" opacity=".8">vide</text></svg>`;
+ let g='';for(let q=0;q<k;q++){const y=74-q*6.5,dx=(q%3-1)*1.5;g+=`<ellipse cx="${30+dx}" cy="${y+4}" rx="24" ry="8" fill="${c.s}"/><rect x="${6+dx}" y="${y}" width="48" height="4" fill="${c.s}"/><ellipse cx="${30+dx}" cy="${y}" rx="24" ry="8" fill="${c.f}" stroke="${c.s}" stroke-width=".8"/>`}
+ const ty=74-(k-1)*6.5;return `<svg viewBox="0 0 60 90" aria-hidden="true">${g}<ellipse cx="30" cy="${ty}" rx="15" ry="4.5" fill="none" stroke="${c.s}" stroke-width="1.6"/><text x="30" y="${ty+2.6}" font-size="7" text-anchor="middle" fill="${c.s}" font-family="Cinzel,serif" font-weight="700">${c.k.toUpperCase()}</text></svg>`}
+function when(ts){const d=new Date(ts);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+
+/* ---------- storage ---------- */
+async function save(col,id,obj){if(local){const a={tx,items,members}[col],i=a.findIndex(x=>x.id===id);obj={...obj,id};i<0?a.push(obj):a[i]=obj;render();return}
+ await db.doc(col+'/'+id).set(obj)}
+async function del(col,id){if(local){const a={tx,items,members}[col],i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);render();return}
+ await db.doc(col+'/'+id).delete()}
+function goLocal(msg){local=true;$('banner').textContent=msg;$('banner').classList.remove('hidden');$('status').textContent='Mode essai : rien n\'est sauvegardé.';render()}
+
+/* ---------- render ---------- */
+function render(){
+ const p=purse();
+ const tcp=cpOf(p)||1;$('purse').innerHTML=COINS.map(c=>`<div class="coin ${p[c.k]>0?'':'none'}">${coinSvg(c,p[c.k])}<b>${p[c.k].toLocaleString('fr-FR')}</b><span>${c.n}</span><div class="cbar" title="Part de la valeur"><i style="width:${Math.max(0,Math.min(100,p[c.k]*c.cp/tcp*100))}%;background:${c.f}"></i></div></div>`).join('');
+ $('tot').textContent=fmtCp(cpOf(p));
+ const iv=items.reduce((s,i)=>s+(+i.val||0)*(+i.qty||0),0);
+ $('totItems').textContent=iv?`+ ${(Math.round(iv*100)/100).toLocaleString('fr-FR')} po en objets`:'';
+ const sorted=[...tx].sort((a,b)=>b.at-a.at);
+ const txRow=t=>{const v=cpOf(t.c||{});return `<div class="row"><div class="main" data-etx="${esc(t.id)}" style="cursor:pointer"><div class="t">${esc(t.label||(v>=0?'Ajout':'Dépense'))}</div><div class="m">${esc(coinStr(t.c||{}))}${t.who?' · '+esc(t.who):''} · ${when(t.at)}</div></div><b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${fmtCp(Math.abs(v))}</b><button class="ghost" data-undo="${esc(t.id)}" aria-label="Annuler ce mouvement">✕</button></div>`};
+ $('lastTx').innerHTML=sorted.slice(0,5).map(txRow).join('')||'<p class="empty">La bourse est vide. Touchez « Ajouter » après votre premier butin.</p>';
+ $('allTx').innerHTML=sorted.map(txRow).join('')||'<p class="empty">Aucun mouvement pour l\'instant.</p>';
+ const used=['Tout',...CATS.filter(c=>items.some(i=>i.cat===c))];if(!used.includes(cat))cat='Tout';
+ $('cats').innerHTML=used.length>2?used.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
+ const hl=['Tous',...CARRIERS,...[...members].sort((a,b)=>a.at-b.at).map(m=>m.name),...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[])];if(!hl.includes(hold))hold='Tous';
+ $('holders').innerHTML=hl.map(h=>`<button class="chip" aria-pressed="${h===hold}" data-hold="${esc(h)}">${esc(h)}</button>`).join('');
+ const its=items.filter(i=>(cat==='Tout'||i.cat===cat)&&(hold==='Tous'||(i.holder||COMMON)===hold)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','fr'));
+ const medal=v=>{v=+v||0;if(!v)return'';const [c,n,u]=v>=1?['',Math.round(v*100)/100,'po']:v>=.1?['sv',Math.round(v*10),'pa']:['cu',Math.round(v*100),'pc'];return `<span class="medal ${c}">${esc(String(n).replace('.',','))}<small>${u}</small></span>`};
+ $('items').innerHTML=its.map(i=>`<div class="row">${medal(i.val)}<div class="main" data-edit="${esc(i.id)}" style="cursor:pointer"><div class="t">${esc(i.name)}<span class="tag">${esc(i.cat||'Autre')}</span></div><div class="m">${esc(i.holder||COMMON)}${+i.val?' · '+esc(i.val)+' po pièce':''}${+i.w?' · '+esc(i.w)+' kg':''}${i.note?' · '+esc(i.note):''}</div></div><div class="qty"><button data-q="-1" data-id="${esc(i.id)}" aria-label="Un de moins">−</button><b>${esc(i.qty)}</b><button data-q="1" data-id="${esc(i.id)}" aria-label="Un de plus">+</button></div></div>`).join('')||'<p class="empty">Aucun objet commun. Ajoutez la corde, les torches, les potions…</p>';
+ const ms=[...members].sort((a,b)=>a.at-b.at);
+ $('members').innerHTML=ms.map(m=>`<div class="row"><div class="main t">${esc(m.name)}</div><button class="ghost" data-rmem="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">Retirer</button></div>`).join('')||'<p class="empty">Ajoutez les personnages du groupe.</p>';
+ const me=ls.get('tresor-me')||'';
+ const opts=(sel,extra)=>[extra,...ms.map(m=>m.name)].filter(x=>x!==undefined).map(n=>`<option ${n===sel?'selected':''} value="${esc(n)}">${esc(n||'—')}</option>`).join('');
+ $('me').innerHTML=opts(me,'');
+ if(!$('dCoins').open)$('cWho').innerHTML=opts(me,'');
+ if(!$('dItem').open){const hs=[...CARRIERS,...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[]),...ms.map(m=>m.name)];$('iHolder').innerHTML=hs.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}
+ const wt={};for(const i of items){const h=i.holder||COMMON;wt[h]=(wt[h]||0)+(+i.w||0)*(+i.qty||0)}
+ const r1=x=>(Math.round(x*10)/10).toLocaleString('fr-FR');
+ $('load').innerHTML=CARRIERS.map(h=>{const w=wt[h]||0,c=+cap[h]||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
+  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${h}</div><div class="m ${over?'neg':''}">${r1(w)} kg${c?' sur '+r1(c)+' kg'+(over?' : trop chargé !':''):''}</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}).join('');
+ for(const h of CARRIERS){const e=$('cap'+h);if(document.activeElement!==e)e.value=cap[h]||''}
+ if(typeof renderViv==='function')renderViv();
+}
+
+/* ---------- nav ---------- */
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('nav button').forEach(x=>x.toggleAttribute('aria-current',x===b));
+ document.querySelectorAll('nav button[aria-current]').forEach(x=>x.setAttribute('aria-current','page'));
+ document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+b.dataset.v));scrollTo(0,0)});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
+/* ---------- coins dialog ---------- */
+$('cgIn').innerHTML=COINS.map(c=>`<div><label for="ci-${c.k}">${c.k}</label><input id="ci-${c.k}" type="number" min="0" inputmode="numeric" placeholder="0"></div>`).join('');
+function openCoins(m){mode=m;$('dcTitle').textContent=m==='add'?'Ajouter au trésor':'Dépenser';
+ $('dcNote').textContent=m==='add'?'Butin, récompense, vente d\'objets…':'Si la petite monnaie manque, une pièce plus grosse est cassée automatiquement.';
+ $('cOk').textContent=m==='add'?'Ajouter':'Dépenser';COINS.forEach(c=>$('ci-'+c.k).value='');$('cLabel').value='';$('cErr').textContent='';
+ render();$('dCoins').showModal()}
+$('bAdd').onclick=()=>openCoins('add');$('bPay').onclick=()=>openCoins('pay');
+
+/* pay amount a (coins) from purse p, making change downward: pc<-pa<-po<-pp ; returns delta or null */
+function payDelta(p,a){const after={...p};for(const c of COINS)after[c.k]-=a[c.k]||0;
+ const chain=['pc','pa','po'];
+ for(let i=0;i<chain.length-1;i++){const k=chain[i],up=chain[i+1];if(after[k]<0){const need=Math.ceil(-after[k]/10);after[up]-=need;after[k]+=need*10}}
+ if(after.po<0)return null;
+ const d={};for(const c of COINS){const v=after[c.k]-p[c.k];if(v)d[c.k]=v}return d}
+
+$('fCoins').addEventListener('submit',async e=>{e.preventDefault();
+ const a={};let any=false;for(const c of COINS){const v=Math.floor(+$('ci-'+c.k).value||0);if(v<0){$('cErr').textContent='Pas de nombres négatifs.';return}if(v){a[c.k]=v;any=true}}
+ if(!any){$('cErr').textContent='Indique au moins une pièce.';return}
+ let d=a;if(mode==='pay'){d=payDelta(purse(),a);if(!d){$('cErr').textContent='Le trésor ne contient pas assez pour ça.';return}}
+ const who=$('cWho').value;if(who)ls.set('tresor-me',who);
+ try{await save('tx',uid(),{c:d,label:$('cLabel').value.trim().slice(0,120),who,at:Date.now()});$('dCoins').close()}catch(err){$('cErr').textContent='Échec de l\'enregistrement. Réessaie.'}});
+
+/* ---------- undo tx ---------- */
+document.addEventListener('click',e=>{const u=e.target.closest('[data-undo]');if(!u)return;const t=tx.find(x=>x.id===u.dataset.undo);if(!t)return;
+ pendingDel=t.id;$('cfTxt').textContent=(t.label||'Mouvement')+' : '+coinStr(t.c||{});$('dConfirm').showModal()});
+$('cfOk').onclick=async()=>{if(pendingDel)try{await del('tx',pendingDel)}catch{}pendingDel=null;$('dConfirm').close()};
+
+let etx=null;
+document.addEventListener('click',e=>{const m=e.target.closest('[data-etx]');if(!m)return;const t=tx.find(x=>x.id===m.dataset.etx);if(!t)return;etx=t;
+ $('lLabel').value=t.label||'';const ns=['',...members.map(x=>x.name)];if(t.who&&!ns.includes(t.who))ns.push(t.who);
+ $('lWho').innerHTML=ns.map(n=>`<option value="${esc(n)}" ${n===(t.who||'')?'selected':''}>${esc(n||'—')}</option>`).join('');$('dLabel').showModal()});
+$('fLabel').addEventListener('submit',async e=>{e.preventDefault();if(!etx)return;const {id,...rest}=etx;
+ try{await save('tx',id,{...rest,label:$('lLabel').value.trim().slice(0,120),who:$('lWho').value})}catch{}$('dLabel').close()});
+
+/* ---------- split ---------- */
+function splitCalc(){const names=[...document.querySelectorAll('#splitMem input:checked')].map(i=>i.value);
+ const n=names.length+($('sKeep').checked?1:0);const p=purse();const total=$('sAmt').value?Math.round(+$('sAmt').value*100):cpOf(p);
+ if(!n||!total)return{names,n,share:0,total};const share=Math.floor(total/n);return{names,n,share,total}}
+function splitShow(){const r=splitCalc();$('sErr').textContent='';
+ if(!r.n){$('sRes').innerHTML='Coche au moins une personne.';$('sOk').disabled=true;return}
+ if(!r.share){$('sRes').innerHTML='Rien à partager.';$('sOk').disabled=true;return}
+ const rest=r.total-r.share*r.n;
+ $('sRes').innerHTML=`Chaque part : <b>${fmtCp(r.share)}</b><br><span class="note">${r.n} parts sur ${fmtCp(r.total)}${rest?` · reste ${rest} pc dans la caisse`:''}</span>`;
+ $('sOk').disabled=!r.names.length}
+$('bSplit').onclick=()=>{$('splitMem').innerHTML=members.length?[...members].sort((a,b)=>a.at-b.at).map(m=>`<label><input type="checkbox" checked value="${esc(m.name)}"> ${esc(m.name)}</label>`).join(''):'<p class="note">Ajoute d\'abord les membres dans l\'onglet Groupe.</p>';
+ $('sAmt').value='';$('sKeep').checked=false;splitShow();$('dSplit').showModal()};
+$('fSplit').addEventListener('input',splitShow);
+$('fSplit').addEventListener('submit',async e=>{e.preventDefault();const r=splitCalc();if(!r.share||!r.names.length)return;
+ let cp=r.share*r.names.length;const a={};for(const c of COINS){a[c.k]=Math.floor(cp/c.cp);cp%=c.cp}
+ const d=payDelta(purse(),a);if(!d){$('sErr').textContent='Le trésor ne contient pas assez.';return}
+ try{await save('tx',uid(),{c:d,label:'Partage : '+fmtCp(r.share)+' chacun ('+r.names.join(', ')+')',who:ls.get('tresor-me')||'',at:Date.now()});$('dSplit').close()}catch{$('sErr').textContent='Échec de l\'enregistrement.'}});
+
+/* ---------- items ---------- */
+$('iCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+function openItem(id){editId=id||null;const it=items.find(x=>x.id===id)||{};render();
+ $('diTitle').textContent=id?'Modifier l\'objet':'Nouvel objet';$('iName').value=it.name||'';$('iQty').value=it.qty??1;$('iVal').value=it.val||'';$('iW').value=it.w||'';
+ $('iCat').value=it.cat||'Équipement';$('iHolder').value=it.holder||COMMON;$('iNote').value=it.note||'';$('iErr').textContent='';
+ $('iDel').classList.toggle('hidden',!id);$('dItem').showModal()}
+$('bItem').onclick=()=>openItem();
+$('fItem').addEventListener('submit',async e=>{e.preventDefault();const name=$('iName').value.trim();if(!name){$('iErr').textContent='Donne un nom à l\'objet.';return}
+ const old=items.find(x=>x.id===editId);
+ const obj={name:name.slice(0,120),qty:Math.max(0,Math.floor(+$('iQty').value||0)),val:+$('iVal').value||0,w:+$('iW').value||0,cat:$('iCat').value,holder:$('iHolder').value,note:$('iNote').value.trim().slice(0,400),at:old?.at||Date.now()};
+ try{await save('items',editId||uid(),obj);$('dItem').close()}catch{$('iErr').textContent='Échec de l\'enregistrement.'}});
+$('iDel').onclick=async()=>{if(editId)try{await del('items',editId)}catch{}$('dItem').close()};
+$('items').addEventListener('click',async e=>{const q=e.target.closest('[data-q]');if(q){const it=items.find(x=>x.id===q.dataset.id);if(!it)return;const {id,...rest}=it;
+  const qty=Math.max(0,(+it.qty||0)+(+q.dataset.q));if(qty!==it.qty)try{await save('items',it.id,{...rest,qty})}catch{}return}
+ const ed=e.target.closest('[data-edit]');if(ed)openItem(ed.dataset.edit)});
+$('holders').addEventListener('click',e=>{const c=e.target.closest('[data-hold]');if(c){hold=c.dataset.hold;render()}});
+$('cats').addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;render()}});
+
+/* ---------- members ---------- */
+$('fMem').addEventListener('submit',async e=>{e.preventDefault();const n=$('memName').value.trim().slice(0,40);if(!n||members.some(m=>m.name===n))return;
+ try{await save('members',uid(),{name:n,at:Date.now()});$('memName').value=''}catch{}});
+$('members').addEventListener('click',async e=>{const b=e.target.closest('[data-rmem]');if(b)try{await del('members',b.dataset.rmem)}catch{}});
+for(const h of CARRIERS)$('cap'+h).addEventListener('change',async()=>{const v=Math.max(0,+$('cap'+h).value||0);const n={...cap,[h]:v};if(local){cap=n;render();return}try{await db.doc('settings/cap').set(n)}catch{}});
+$('me').onchange=()=>{ls.set('tresor-me',$('me').value);render()};
+
+/* ---------- vivres ---------- */
+const V=()=>({water:0,cap:160,rations:0,need:4,skinCap:2,muleNeed:4,fodder:0,...viv});
+const r1v=x=>(Math.round(x*10)/10).toLocaleString('fr-FR');
+const rnd=x=>Math.round(x*10)/10;
+let vtab=ls.get('tresor-vtab')||'recap';
+async function saveViv(n){n={water:rnd(n.water),cap:n.cap,rations:rnd(n.rations),need:n.need,skinCap:n.skinCap,muleNeed:n.muleNeed,fodder:rnd(n.fodder)};if(local){viv=n;render();return}try{await db.doc('vivres/stock').set(n)}catch{}}
+async function saveM(m,f){const {id,...rest}=m;await save('members',id,{...rest,...f})}
+const msort=()=>[...members].sort((a,b)=>a.at-b.at);
+const BAR='M20 12 Q8 75 20 138 L100 138 Q112 75 100 12 Z';
+function barrelSvg(p){const h=126*p,y=138-h;return `<svg viewBox="0 0 120 150" aria-hidden="true"><defs><clipPath id="bclip"><path d="${BAR}"/></clipPath></defs><path d="${BAR}" fill="#5a3a22"/><g clip-path="url(#bclip)"><rect x="0" y="${y}" width="120" height="${h}" fill="#3fa9d8"/><rect x="0" y="${y}" width="120" height="${p?4:0}" fill="#8fd8f5"/></g><path d="${BAR}" fill="none" stroke="#2c1a0e" stroke-width="4"/><path d="M14 40 H106 M11 75 H109 M14 110 H106" stroke="#b9b2a6" stroke-width="5"/></svg>`}
+const SK='M26 6h12v10c14 6 20 20 20 34 0 16-12 26-26 26S6 66 6 50c0-14 6-28 20-34z';
+function skinSvg(id,p){const top=70-50*p;return `<svg viewBox="0 0 64 80" aria-hidden="true" class="skn"><defs><clipPath id="sk${id}"><path d="${SK}"/></clipPath></defs><path d="${SK}" fill="#8a5a33"/><rect clip-path="url(#sk${id})" x="0" y="${top+6}" width="64" height="${80-top}" fill="#3fa9d8" opacity=".85"/><path d="${SK}" fill="none" stroke="#3b2414" stroke-width="3"/><rect x="24" y="2" width="16" height="6" rx="2" fill="#3b2414"/></svg>`}
+const MULE='<svg viewBox="0 0 80 60" aria-hidden="true" class="mule"><path d="M14 30q2-10 14-10h22q8 0 10-6l4-8 4 2-2 10q6 4 4 12l-4 2-4-4-2 2v20h-5V36H24v14h-5V36q-6-2-5-6z" fill="#8c6b4f" stroke="#3b2414" stroke-width="2"/><path d="M62 6l-3-5M66 8l2-6" stroke="#3b2414" stroke-width="2"/><circle cx="64" cy="16" r="1.5" fill="#1b0f08"/><path d="M14 30q-6 4-8 12" stroke="#3b2414" stroke-width="2" fill="none"/></svg>';
+function rIcons(n,max){n=+n||0;const f=Math.floor(n),h=n-f>=.5,k=Math.min(f,max);return `<div class="rations" aria-hidden="true">${'<i></i>'.repeat(k)}${h&&f<max?'<i class="h"></i>':''}${f>max?`<span>+${r1v(n-max)}</span>`:''}</div>`}
+/* counter: key, value, step, buttons [[delta,label]] */
+function ctr(key,val,step,btns,unit){return `<div class="ctr"><input data-set="${esc(key)}" type="number" min="0" step="${step}" inputmode="decimal" value="${rnd(+val||0)}" aria-label="Quantité">${unit?`<span class="note">${unit}</span>`:''}</div><div class="btn-row">${btns.map(([d,l])=>`<button data-k="${esc(key)}" data-d="${d}">${l}</button>`).join('')}</div>`}
+function getK(key){const v=V(),p=key.split(':');if(p[0]==='v')return +v[p[1]]||0;const m=members.find(x=>x.id===p[1]);if(!m)return 0;if(p[2]==='c')return +((m.cons||[]).find(c=>c.id===p[3])?.n)||0;return +m[p[2]]||0}
+async function setK(key,val){const v=V(),p=key.split(':');val=Math.max(0,rnd(val));
+ if(p[0]==='v'){if(p[1]==='water')val=Math.min(val,v.cap);v[p[1]]=val;return saveViv(v)}
+ const m=members.find(x=>x.id===p[1]);if(!m)return;
+ if(p[2]==='c'){const cons=(m.cons||[]).map(c=>c.id===p[3]?{...c,n:val}:c);return saveM(m,{cons})}
+ if(p[2]==='skin')val=Math.min(val,v.skinCap);return saveM(m,{[p[2]]:val})}
+function loadRows(){const wt={};for(const i of items){const h=i.holder||COMMON;wt[h]=(wt[h]||0)+(+i.w||0)*(+i.qty||0)}
+ return CARRIERS.map(h=>{const w=wt[h]||0,c=+cap[h]||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
+  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${h}</div><div class="m ${over?'neg':''}">${r1v(w)} kg${c?' sur '+r1v(c)+' kg'+(over?' : trop chargé !':''):''}</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}).join('')}
+function autonomy(v,ms){const n=ms.length;if(!n)return null;const water=v.water+ms.reduce((s,m)=>s+(+m.skin||0),0);const need=n*v.need+v.muleNeed;
+ const dw=need?water/need:Infinity,dr=(v.rations+ms.reduce((s,m)=>s+(+m.rat||0),0))/n;return{d:Math.floor(Math.min(dw,dr,v.muleNeed?v.fodder:Infinity)),dw,dr}}
+function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.floor(x):'∞';
+ const consNames=[...new Set(ms.flatMap(m=>(m.cons||[]).map(c=>c.name)))];
+ return `<div class="recap-hero"><div class="big"><b>${a?fl(a.d):'–'}</b> jour${a&&a.d>1?'s':''} d'autonomie</div><div class="note">${a?`Eau ${fl(a.dw)} j · rations ${fl(a.dr)} j · fourrage ${v.fodder} j`:'Ajoute les personnages dans l\'onglet Groupe.'}</div></div>
+ <div class="viv">
+ <div class="barrel-box">${barrelSvg(Math.max(0,Math.min(1,v.water/v.cap)))}<div><div class="big"><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L</div><div class="note">Tonneau (chariot)</div></div></div>
+ <div class="ration-box"><div class="big"><b>${r1v(v.rations)}</b> rations communes</div>${rIcons(v.rations,30)}</div>
+ </div>
+ <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Eau</th><th>Rations</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
+ ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${esc(m.name)}</button></td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
+ <tr><td><button class="lnk" data-vt="mule">Mule</button></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
+ </tbody></table></div>
+ <div class="btn-row"><button data-w="full">Remplir le tonneau</button><button id="fillAll">Remplir toutes les outres</button></div>
+ <div class="day"><button class="pri" id="endDay">Fin de journée de voyage</button>
+ <p class="note">Chacun boit ${r1v(v.need)} L (outre puis tonneau) et mange 1 ration (les siennes puis les communes). La mule boit ${r1v(v.muleNeed)} L au tonneau et mange 1 fourrage.</p></div>`}
+function panelCommun(v){return `<div class="viv">
+ <div class="barrel-box">${barrelSvg(Math.max(0,Math.min(1,v.water/v.cap)))}<div><div class="note">Tonneau d'eau (L)</div>${ctr('v:water',v.water,1,[[-1,'−1 L'],[-10,'−10 L'],[10,'+10 L']],'/ '+r1v(v.cap)+' L')}<div class="btn-row"><button class="pri" data-w="full">Remplir</button></div></div></div>
+ <div class="ration-box"><div class="note">Rations communes</div>${rIcons(v.rations,30)}${ctr('v:rations',v.rations,0.5,[[-0.5,'−½'],[-1,'−1'],[1,'+1'],[10,'+10']])}</div>
+ </div>
+ <details><summary>Réglages des vivres</summary>
+ <div class="g2">
+ <div><label for="vs-cap">Tonneau (L)</label><input id="vs-cap" data-vset="cap" type="number" min="1" inputmode="numeric" value="${v.cap}"></div>
+ <div><label for="vs-skinCap">Outre (L)</label><input id="vs-skinCap" data-vset="skinCap" type="number" min="0.5" step="0.5" inputmode="decimal" value="${v.skinCap}"></div>
+ <div><label for="vs-need">Eau par perso et par jour (L)</label><input id="vs-need" data-vset="need" type="number" min="0" step="0.5" inputmode="decimal" value="${v.need}"></div>
+ <div><label for="vs-muleNeed">Eau de la mule par jour (L)</label><input id="vs-muleNeed" data-vset="muleNeed" type="number" min="0" step="0.5" inputmode="decimal" value="${v.muleNeed}"></div>
+ </div></details>`}
+function panelMule(v){const inCart=items.filter(i=>(i.holder||COMMON)==='Chariot'),onMule=items.filter(i=>i.holder==='Mule');
+ const li=a=>a.length?a.map(i=>`${esc(i.name)} ×${esc(i.qty)}`).join(', '):'rien pour l\'instant';
+ return `<div class="viv">
+ <div class="barrel-box">${MULE}<div><div class="t big">La mule</div><div class="note">Boit ${r1v(v.muleNeed)} L par jour au tonneau</div><div class="btn-row"><button data-mw="1">Abreuver (−${r1v(v.muleNeed)} L)</button></div></div></div>
+ <div class="ration-box"><div class="note">Fourrage (en jours)</div>${ctr('v:fodder',v.fodder,0.5,[[-1,'Nourrir (−1)'],[1,'+1'],[10,'+10']])}</div>
+ </div>
+ <h3>Charge</h3><div class="list">${loadRows()}</div>
+ <p class="note"><b>Dans le chariot :</b> ${li(inCart)}<br><b>Sur la mule :</b> ${li(onMule)}</p>
+ <div class="btn-row"><button data-goitems="Chariot">Voir le matériel du chariot</button><button data-goitems="Mule">Voir le matériel de la mule</button></div>`}
+function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/fl[eè]ch/i.test(c.name));
+ return `<div class="viv">
+ <div class="barrel-box">${skinSvg(esc(m.id),Math.max(0,Math.min(1,l/v.skinCap)))}<div><div class="note">Eau dans l'outre (L)</div>${ctr('m:'+m.id+':skin',l,0.5,[[-0.5,'Boire ½ L'],[-1,'Boire 1 L']],'/ '+r1v(v.skinCap)+' L')}<div class="btn-row"><button data-fill="${esc(m.id)}">Remplir au tonneau</button></div></div></div>
+ <div class="ration-box"><div class="note">Rations</div>${rIcons(m.rat,20)}${ctr('m:'+m.id+':rat',m.rat,0.5,[[-0.5,'Manger ½'],[-1,'Manger 1'],[1,'+1']])}<div class="btn-row"><button data-take="${esc(m.id)}">Prendre 1 dans le commun</button></div></div>
+ ${cons.map(c=>`<div class="ration-box"><div class="note" style="display:flex;justify-content:space-between;align-items:center">${esc(c.name)}<button class="ghost" data-rmc="${esc(m.id)}:${esc(c.id)}" aria-label="Retirer ${esc(c.name)}" style="min-height:36px">✕</button></div>${ctr('m:'+m.id+':c:'+c.id,c.n,1,[[-1,'−1'],[1,'+1'],[10,'+10']])}</div>`).join('')}
+ <div class="ration-box"><div class="note">Autre consommable à suivre</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}</div>
+ </div>`}
+function renderViv(){const v=V(),ms=msort();
+ const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name})),{id:'mule',l:'Mule & chariot'},{id:'commun',l:'Commun'}];
+ const cur=tabs.some(t=>t.id===vtab)?vtab:'recap';
+ $('vtabs').innerHTML=tabs.map(t=>`<button class="chip" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}">${esc(t.l)}</button>`).join('');
+ const ae=document.activeElement;if(ae&&$('vpanel').contains(ae)&&ae.tagName==='INPUT')return;
+ const m=cur.startsWith('m:')&&members.find(x=>'m:'+x.id===cur);
+ $('vpanel').innerHTML=cur==='commun'?panelCommun(v):cur==='mule'?panelMule(v):m?`<h3 class="pname">${esc(m.name)}</h3>`+panelPerso(v,m):panelRecap(v,ms)}
+$('v-vivres').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const v=V();
+ if(b.dataset.vt){vtab=b.dataset.vt;ls.set('tresor-vtab',vtab);$('dayMsg').classList.add('hidden');renderViv();return}
+ if(b.dataset.k){return setK(b.dataset.k,getK(b.dataset.k)+(+b.dataset.d)).catch(()=>{})}
+ if(b.dataset.w==='full'){v.water=v.cap;return saveViv(v)}
+ if(b.dataset.mw){if(!v.muleNeed||!v.water)return;v.water=Math.max(0,v.water-v.muleNeed);return saveViv(v)}
+ if(b.dataset.take){const m=members.find(x=>x.id===b.dataset.take);if(!m||v.rations<=0)return;const q=Math.min(1,v.rations);v.rations-=q;try{await saveM(m,{rat:rnd((+m.rat||0)+q)})}catch{}return saveViv(v)}
+ if(b.dataset.fill){const m=members.find(x=>x.id===b.dataset.fill);if(!m)return;const take=Math.min(v.skinCap-(+m.skin||0),v.water);if(take<=0)return;v.water-=take;try{await saveM(m,{skin:rnd((+m.skin||0)+take)})}catch{}return saveViv(v)}
+ if(b.dataset.addc||b.dataset.addfl){const id=b.dataset.addc||b.dataset.addfl,m=members.find(x=>x.id===id);if(!m)return;const name=b.dataset.addfl?'Flèches':($('nc-'+id).value.trim().slice(0,40));if(!name)return;
+  try{await saveM(m,{cons:[...(m.cons||[]),{id:uid(),name,n:0}]})}catch{}return}
+ if(b.dataset.rmc){const [mid,cid]=b.dataset.rmc.split(':'),m=members.find(x=>x.id===mid);if(m)try{await saveM(m,{cons:(m.cons||[]).filter(c=>c.id!==cid)})}catch{}return}
+ if(b.dataset.goitems){hold=b.dataset.goitems;document.querySelector('nav button[data-v="materiel"]').click();render();return}
+ if(b.id==='fillAll'){for(const m of members){const take=Math.min(v.skinCap-(+m.skin||0),v.water);if(take>0){v.water-=take;try{await saveM(m,{skin:rnd((+m.skin||0)+take)})}catch{}}}return saveViv(v)}
+ if(b.id==='endDay'){if(!members.length)return;const thirsty=[],hungry=[];
+  for(const m of members){let need=v.need,sk=+m.skin||0;const fs=Math.min(sk,need);sk-=fs;need-=fs;const fb=Math.min(v.water,need);v.water-=fb;need-=fb;if(need>0.01)thirsty.push(m.name);
+   const f={};if(sk!==(+m.skin||0))f.skin=rnd(sk);
+   if((+m.rat||0)>=1)f.rat=rnd((+m.rat||0)-1);else if(v.rations>=1)v.rations--;else hungry.push(m.name);
+   if(Object.keys(f).length)try{await saveM(m,f)}catch{}}
+  let mule='';if(v.muleNeed){if(v.water>=v.muleNeed)v.water-=v.muleNeed;else{v.water=0;mule='La mule a soif. '}}
+  if(v.fodder>=1)v.fodder--;else mule+='La mule n\'a plus de fourrage.';
+  await saveViv(v);
+  const msg=['Une journée de plus sur la route.'];if(mule)msg.push(mule.trim());if(thirsty.length)msg.push('Pas assez d\'eau pour : '+thirsty.join(', ')+'.');if(hungry.length)msg.push('Pas de ration pour : '+hungry.join(', ')+'.');if(!thirsty.length&&!hungry.length&&!mule)msg.push('Tout le monde a bu et mangé, la mule aussi.');
+  $('dayMsg').textContent=msg.join(' ');$('dayMsg').classList.remove('hidden')}});
+$('v-vivres').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.set){setK(t.dataset.set,+t.value||0).catch(()=>{});t.blur();return}
+ if(t.dataset.vset){const v=V(),k=t.dataset.vset;v[k]=Math.max(k==='cap'?1:0,+t.value||0);if(k==='cap')v.water=Math.min(v.water,v.cap);saveViv(v);t.blur()}});
+$('v-vivres').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(e.target.id.startsWith('nc-')){e.target.parentElement.querySelector('[data-addc]').click()}else e.target.blur()}});
+$('v-vivres').addEventListener('focusout',()=>setTimeout(()=>{if(!$('vpanel').contains(document.activeElement))renderViv()},0));
+
+render();
+
+/* ---------- boot db ---------- */
+const timer=setTimeout(()=>{if(!db)goLocal('La sauvegarde partagée ne répond pas. Vérifie ta connexion internet puis recharge la page.')},15000);
+(async()=>{
+ const d=await window.fbReady;clearTimeout(timer);
+ if(!d){if(!local)goLocal('La base de données n\'est pas encore configurée. C\'est un mode essai : rien n\'est sauvegardé.');return}
+ if(local)return;db=d;$('status').textContent='Bourse commune, partagée avec le groupe.';
+ const sub=(col,set)=>{let t=setTimeout(()=>{$('status').textContent='La connexion est lente…'},10000);
+  db.collection(col).onSnapshot(s=>{clearTimeout(t);set(s.docs.map(x=>({...x.data(),id:x.id})));$('status').textContent='Bourse commune, partagée avec le groupe.';render()},
+   err=>{clearTimeout(t);$('banner').textContent='Impossible de lire le trésor ('+(err?.message||'erreur')+').Vérifie ta connexion puis recharge la page.';$('banner').classList.remove('hidden')})};
+ sub('tx',v=>tx=v);sub('vivres',v=>{viv=v.find(x=>x.id==='stock')||{}});sub('settings',v=>{cap=v.find(x=>x.id==='cap')||{}});sub('items',v=>items=v);sub('members',v=>members=v);
+})();
+}
+</script>
+</body>
+</html>
