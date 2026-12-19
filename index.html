@@ -270,11 +270,11 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 </form>
 <label for="me">Sur cet appareil, je joue</label>
 <select id="me"></select>
-<h2>Mule et chariot</h2>
+<h2>Tu la mule et le chariot</h2>
 <p class="note">Charge maximale de chacun, en kg, selon vos règles. Laisse vide pour ne pas suivre la charge.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <div><label for="capChariot">Chariot (kg)</label><input id="capChariot" type="number" min="0" inputmode="numeric"></div>
-<div><label for="capMule">Mule (kg)</label><input id="capMule" type="number" min="0" inputmode="numeric"></div>
+<div><label for="capMule">Tu la mule (kg)</label><input id="capMule" type="number" min="0" inputmode="numeric"></div>
 </div>
 <h2>Taux de change</h2>
 <p class="note">1 po = 10 pa = 100 pc. Quand une dépense manque de petite monnaie, l'appli casse automatiquement une pièce plus grosse.</p>
@@ -374,6 +374,7 @@ const COINS=[
  {k:'pc',n:'Cuivre',cp:1,f:'#d9814a',s:'#8a4a22'}];
 const CATS=['Équipement','Consommable','Magique','Trésor','Monture & véhicule','Autre'];
 const img=(u,c)=>/^portraits\/[a-z0-9-]+\.(webp|png|jpg)$/.test(u||'')?`<img class="${c}" src="${u}" alt="" loading="lazy">`:'';
+const lbl=h=>h==='Mule'?'Tu (mule)':h;
 const COMMON='Chariot',CARRIERS=['Chariot','Mule'],LEGACY='Coffre commun';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -416,21 +417,21 @@ function render(){
  const used=['Tout',...CATS.filter(c=>items.some(i=>i.cat===c))];if(!used.includes(cat))cat='Tout';
  $('cats').innerHTML=used.length>2?used.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
  const hl=['Tous',...CARRIERS,...[...members].sort((a,b)=>a.at-b.at).map(m=>m.name),...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[])];if(!hl.includes(hold))hold='Tous';
- $('holders').innerHTML=hl.map(h=>`<button class="chip" aria-pressed="${h===hold}" data-hold="${esc(h)}">${esc(h)}</button>`).join('');
+ $('holders').innerHTML=hl.map(h=>`<button class="chip" aria-pressed="${h===hold}" data-hold="${esc(h)}">${esc(lbl(h))}</button>`).join('');
  const its=items.filter(i=>(cat==='Tout'||i.cat===cat)&&(hold==='Tous'||(i.holder||COMMON)===hold)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','fr'));
  const medal=v=>{v=+v||0;if(!v)return'';const [c,n,u]=v>=1?['',Math.round(v*100)/100,'po']:v>=.1?['sv',Math.round(v*10),'pa']:['cu',Math.round(v*100),'pc'];return `<span class="medal ${c}">${esc(String(n).replace('.',','))}<small>${u}</small></span>`};
- $('items').innerHTML=its.map(i=>`<div class="row">${medal(i.val)}<div class="main" data-edit="${esc(i.id)}" style="cursor:pointer"><div class="t">${esc(i.name)}<span class="tag">${esc(i.cat||'Autre')}</span></div><div class="m">${esc(i.holder||COMMON)}${+i.val?' · '+esc(i.val)+' po pièce':''}${+i.w?' · '+esc(i.w)+' kg':''}${i.note?' · '+esc(i.note):''}</div></div><div class="qty"><button data-q="-1" data-id="${esc(i.id)}" aria-label="Un de moins">−</button><b>${esc(i.qty)}</b><button data-q="1" data-id="${esc(i.id)}" aria-label="Un de plus">+</button></div></div>`).join('')||'<p class="empty">Aucun objet commun. Ajoutez la corde, les torches, les potions…</p>';
+ $('items').innerHTML=its.map(i=>`<div class="row">${medal(i.val)}<div class="main" data-edit="${esc(i.id)}" style="cursor:pointer"><div class="t">${esc(i.name)}<span class="tag">${esc(i.cat||'Autre')}</span></div><div class="m">${esc(lbl(i.holder||COMMON))}${+i.val?' · '+esc(i.val)+' po pièce':''}${+i.w?' · '+esc(i.w)+' kg':''}${i.note?' · '+esc(i.note):''}</div></div><div class="qty"><button data-q="-1" data-id="${esc(i.id)}" aria-label="Un de moins">−</button><b>${esc(i.qty)}</b><button data-q="1" data-id="${esc(i.id)}" aria-label="Un de plus">+</button></div></div>`).join('')||'<p class="empty">Aucun objet commun. Ajoutez la corde, les torches, les potions…</p>';
  const ms=[...members].sort((a,b)=>a.at-b.at);
  $('members').innerHTML=ms.map(m=>`<div class="row">${img(m.face,'av')}<div class="main t">${esc(m.name)}</div><button class="ghost" data-rmem="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">Retirer</button></div>`).join('')||'<p class="empty">Ajoutez les personnages du groupe.</p>';
  const me=ls.get('tresor-me')||'';
  const opts=(sel,extra)=>[extra,...ms.map(m=>m.name)].filter(x=>x!==undefined).map(n=>`<option ${n===sel?'selected':''} value="${esc(n)}">${esc(n||'—')}</option>`).join('');
  $('me').innerHTML=opts(me,'');
  if(!$('dCoins').open)$('cWho').innerHTML=opts(me,'');
- if(!$('dItem').open){const hs=[...CARRIERS,...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[]),...ms.map(m=>m.name)];$('iHolder').innerHTML=hs.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}
+ if(!$('dItem').open){const hs=[...CARRIERS,...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[]),...ms.map(m=>m.name)];$('iHolder').innerHTML=hs.map(n=>`<option value="${esc(n)}">${esc(lbl(n))}</option>`).join('')}
  const wt={};for(const i of items){const h=i.holder||COMMON;wt[h]=(wt[h]||0)+(+i.w||0)*(+i.qty||0)}
  const r1=x=>(Math.round(x*10)/10).toLocaleString('fr-FR');
  $('load').innerHTML=CARRIERS.map(h=>{const w=wt[h]||0,c=+cap[h]||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
-  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${h}</div><div class="m ${over?'neg':''}">${r1(w)} kg${c?' sur '+r1(c)+' kg'+(over?' : trop chargé !':''):''}</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}).join('');
+  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${lbl(h)}</div><div class="m ${over?'neg':''}">${r1(w)} kg${c?' sur '+r1(c)+' kg'+(over?' : trop chargé !':''):''}</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}).join('');
  for(const h of CARRIERS){const e=$('cap'+h);if(document.activeElement!==e)e.value=cap[h]||''}
  if(typeof renderViv==='function')renderViv();
 }
@@ -584,7 +585,7 @@ async function setK(key,val){const v=V(),p=key.split(':');val=Math.max(0,rnd(val
  if(p[2]==='skin')val=Math.min(val,v.skinCap);return saveM(m,{[p[2]]:val})}
 function loadRows(){const wt={};for(const i of items){const h=i.holder||COMMON;wt[h]=(wt[h]||0)+(+i.w||0)*(+i.qty||0)}
  return CARRIERS.map(h=>{const w=wt[h]||0,c=+cap[h]||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
-  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${h}</div><div class="m ${over?'neg':''}">${r1v(w)} kg${c?' sur '+r1v(c)+' kg'+(over?' : trop chargé !':''):''}</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}).join('')}
+  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${lbl(h)}</div><div class="m ${over?'neg':''}">${r1v(w)} kg${c?' sur '+r1v(c)+' kg'+(over?' : trop chargé !':''):''}</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}).join('')}
 function autonomy(v,ms){const n=ms.length;if(!n)return null;const water=v.water+ms.reduce((s,m)=>s+(+m.skin||0),0);const need=n*v.need+v.muleNeed;
  const dw=need?water/need:Infinity,dr=(v.rations+ms.reduce((s,m)=>s+(+m.rat||0),0))/n;return{d:Math.floor(Math.min(dw,dr,v.muleNeed?v.fodder:Infinity)),dw,dr}}
 function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.floor(x):'∞';
@@ -596,11 +597,11 @@ function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.fl
  </div>
  <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Eau</th><th>Rations</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
  ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${img(m.face,'av sm')}${esc(m.name)}</button></td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
- <tr><td><button class="lnk" data-vt="mule">Mule</button></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
+ <tr><td><button class="lnk" data-vt="mule">Tu</button></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
  </tbody></table></div>
  <div class="btn-row"><button data-w="full">Remplir le tonneau</button><button id="fillAll">Remplir toutes les outres</button></div>
  <div class="day"><button class="pri" id="endDay">Fin de journée de voyage</button>
- <p class="note">Chacun boit ${r1v(v.need)} L (outre puis tonneau) et mange 1 ration (les siennes puis les communes). La mule boit ${r1v(v.muleNeed)} L au tonneau et mange 1 fourrage.</p></div>`}
+ <p class="note">Chacun boit ${r1v(v.need)} L (outre puis tonneau) et mange 1 ration (les siennes puis les communes). Tu boit ${r1v(v.muleNeed)} L au tonneau et mange 1 fourrage.</p></div>`}
 function panelCommun(v){return `<div class="viv">
  <div class="barrel-box">${barrelSvg(Math.max(0,Math.min(1,v.water/v.cap)))}<div><div class="note">Tonneau d'eau (L)</div>${ctr('v:water',v.water,1,[[-1,'−1 L'],[-10,'−10 L'],[10,'+10 L']],'/ '+r1v(v.cap)+' L')}<div class="btn-row"><button class="pri" data-w="full">Remplir</button></div></div></div>
  <div class="ration-box"><div class="note">Rations communes</div>${rIcons(v.rations,30)}${ctr('v:rations',v.rations,0.5,[[-0.5,'−½'],[-1,'−1'],[1,'+1'],[10,'+10']])}</div>
@@ -610,17 +611,17 @@ function panelCommun(v){return `<div class="viv">
  <div><label for="vs-cap">Tonneau (L)</label><input id="vs-cap" data-vset="cap" type="number" min="1" inputmode="numeric" value="${v.cap}"></div>
  <div><label for="vs-skinCap">Outre (L)</label><input id="vs-skinCap" data-vset="skinCap" type="number" min="0.5" step="0.5" inputmode="decimal" value="${v.skinCap}"></div>
  <div><label for="vs-need">Eau par perso et par jour (L)</label><input id="vs-need" data-vset="need" type="number" min="0" step="0.5" inputmode="decimal" value="${v.need}"></div>
- <div><label for="vs-muleNeed">Eau de la mule par jour (L)</label><input id="vs-muleNeed" data-vset="muleNeed" type="number" min="0" step="0.5" inputmode="decimal" value="${v.muleNeed}"></div>
+ <div><label for="vs-muleNeed">Eau de Tu par jour (L)</label><input id="vs-muleNeed" data-vset="muleNeed" type="number" min="0" step="0.5" inputmode="decimal" value="${v.muleNeed}"></div>
  </div></details>`}
 function panelMule(v){const inCart=items.filter(i=>(i.holder||COMMON)==='Chariot'),onMule=items.filter(i=>i.holder==='Mule');
  const li=a=>a.length?a.map(i=>`${esc(i.name)} ×${esc(i.qty)}`).join(', '):'rien pour l\'instant';
  return `<div class="viv">
- <div class="barrel-box">${MULE}<div><div class="t big">La mule</div><div class="note">Boit ${r1v(v.muleNeed)} L par jour au tonneau</div><div class="btn-row"><button data-mw="1">Abreuver (−${r1v(v.muleNeed)} L)</button></div></div></div>
+ <div class="barrel-box">${MULE}<div><div class="t big">Tu, la mule</div><div class="note">Boit ${r1v(v.muleNeed)} L par jour au tonneau</div><div class="btn-row"><button data-mw="1">Abreuver (−${r1v(v.muleNeed)} L)</button></div></div></div>
  <div class="ration-box"><div class="note">Fourrage (en jours)</div>${ctr('v:fodder',v.fodder,0.5,[[-1,'Nourrir (−1)'],[1,'+1'],[10,'+10']])}</div>
  </div>
  <h3>Charge</h3><div class="list">${loadRows()}</div>
- <p class="note"><b>Dans le chariot :</b> ${li(inCart)}<br><b>Sur la mule :</b> ${li(onMule)}</p>
- <div class="btn-row"><button data-goitems="Chariot">Voir le matériel du chariot</button><button data-goitems="Mule">Voir le matériel de la mule</button></div>`}
+ <p class="note"><b>Dans le chariot :</b> ${li(inCart)}<br><b>Sur Tu :</b> ${li(onMule)}</p>
+ <div class="btn-row"><button data-goitems="Chariot">Voir le matériel du chariot</button><button data-goitems="Mule">Voir le matériel de Tu</button></div>`}
 function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/fl[eè]ch/i.test(c.name));
  return `<div class="viv">
  <div class="barrel-box">${skinSvg(esc(m.id),Math.max(0,Math.min(1,l/v.skinCap)))}<div><div class="note">Eau dans l'outre (L)</div>${ctr('m:'+m.id+':skin',l,0.5,[[-0.5,'Boire ½ L'],[-1,'Boire 1 L']],'/ '+r1v(v.skinCap)+' L')}<div class="btn-row"><button data-fill="${esc(m.id)}">Remplir au tonneau</button></div></div></div>
@@ -629,7 +630,7 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  <div class="ration-box"><div class="note">Autre consommable à suivre</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}</div>
  </div>`}
 function renderViv(){const v=V(),ms=msort();
- const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Mule & chariot'},{id:'commun',l:'Commun'}];
+ const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & chariot'},{id:'commun',l:'Commun'}];
  const cur=tabs.some(t=>t.id===vtab)?vtab:'recap';
  $('vtabs').innerHTML=tabs.map(t=>`<button class="chip" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}">${img(t.f,'av xs')}${esc(t.l)}</button>`).join('');
  const ae=document.activeElement;if(ae&&$('vpanel').contains(ae)&&ae.tagName==='INPUT')return;
@@ -652,10 +653,10 @@ $('v-vivres').addEventListener('click',async e=>{const b=e.target.closest('butto
    const f={};if(sk!==(+m.skin||0))f.skin=rnd(sk);
    if((+m.rat||0)>=1)f.rat=rnd((+m.rat||0)-1);else if(v.rations>=1)v.rations--;else hungry.push(m.name);
    if(Object.keys(f).length)try{await saveM(m,f)}catch{}}
-  let mule='';if(v.muleNeed){if(v.water>=v.muleNeed)v.water-=v.muleNeed;else{v.water=0;mule='La mule a soif. '}}
-  if(v.fodder>=1)v.fodder--;else mule+='La mule n\'a plus de fourrage.';
+  let mule='';if(v.muleNeed){if(v.water>=v.muleNeed)v.water-=v.muleNeed;else{v.water=0;mule='Tu a soif. '}}
+  if(v.fodder>=1)v.fodder--;else mule+='Tu n\'a plus de fourrage.';
   await saveViv(v);
-  const msg=['Une journée de plus sur la route.'];if(mule)msg.push(mule.trim());if(thirsty.length)msg.push('Pas assez d\'eau pour : '+thirsty.join(', ')+'.');if(hungry.length)msg.push('Pas de ration pour : '+hungry.join(', ')+'.');if(!thirsty.length&&!hungry.length&&!mule)msg.push('Tout le monde a bu et mangé, la mule aussi.');
+  const msg=['Une journée de plus sur la route.'];if(mule)msg.push(mule.trim());if(thirsty.length)msg.push('Pas assez d\'eau pour : '+thirsty.join(', ')+'.');if(hungry.length)msg.push('Pas de ration pour : '+hungry.join(', ')+'.');if(!thirsty.length&&!hungry.length&&!mule)msg.push('Tout le monde a bu et mangé, Tu aussi.');
   $('dayMsg').textContent=msg.join(' ');$('dayMsg').classList.remove('hidden')}});
 $('v-vivres').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.set){setK(t.dataset.set,+t.value||0).catch(()=>{});t.blur();return}
