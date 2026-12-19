@@ -434,10 +434,21 @@ const zero=()=>Object.fromEntries(COINS.map(c=>[c.k,0]));
 function purse(){const p=zero();for(const t of tx)for(const c of COINS)p[c.k]+=+(t.c?.[c.k]||0);return p}
 const cpOf=p=>COINS.reduce((s,c)=>s+(p[c.k]||0)*c.cp,0);
 const coinStr=c=>COINS.filter(x=>c[x.k]).map(x=>(c[x.k]>0&&'+'||'')+c[x.k].toLocaleString('fr-FR')+' '+x.k).join(' · ');
+const MET={po:['#fff2b8','#f4c543','#c98f16','#7a5206','#5c3d04'],pa:['#ffffff','#d9dde3','#a3aab4','#5f6670','#454b54'],pc:['#ffd2b0','#e08a52','#b0582a','#6a3214','#4e230d']};
 function coinSvg(c,n){const k=n>0?Math.min(9,1+Math.floor(Math.log10(n)*2.6)):0;
  if(!k)return `<svg viewBox="0 0 60 90" aria-hidden="true"><ellipse cx="30" cy="74" rx="24" ry="8" fill="none" stroke="#d7e3c8" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/><text x="30" y="78" font-size="9" text-anchor="middle" fill="#d7e3c8" opacity=".8">vide</text></svg>`;
- let g='';for(let q=0;q<k;q++){const y=74-q*6.5,dx=(q%3-1)*1.5;g+=`<ellipse cx="${30+dx}" cy="${y+4}" rx="24" ry="8" fill="${c.s}"/><rect x="${6+dx}" y="${y}" width="48" height="4" fill="${c.s}"/><ellipse cx="${30+dx}" cy="${y}" rx="24" ry="8" fill="${c.f}" stroke="${c.s}" stroke-width=".8"/>`}
- const ty=74-(k-1)*6.5;return `<svg viewBox="0 0 60 90" aria-hidden="true">${g}<ellipse cx="30" cy="${ty}" rx="15" ry="4.5" fill="none" stroke="${c.s}" stroke-width="1.6"/><text x="30" y="${ty+2.6}" font-size="7" text-anchor="middle" fill="${c.s}" font-family="Cinzel,serif" font-weight="700">${c.k.toUpperCase()}</text></svg>`}
+ const [hi,lt,md,dk,xd]=MET[c.k]||MET.po,id='m'+c.k;
+ const defs=`<defs><radialGradient id="${id}f" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${hi}"/><stop offset=".35" stop-color="${lt}"/><stop offset=".8" stop-color="${md}"/><stop offset="1" stop-color="${dk}"/></radialGradient>
+ <linearGradient id="${id}e" x1="0" x2="1"><stop offset="0" stop-color="${xd}"/><stop offset=".18" stop-color="${md}"/><stop offset=".4" stop-color="${lt}"/><stop offset=".62" stop-color="${md}"/><stop offset="1" stop-color="${xd}"/></linearGradient>
+ <pattern id="${id}r" width="1.6" height="4" patternUnits="userSpaceOnUse"><rect width=".7" height="4" fill="${xd}" opacity=".45"/></pattern>
+ <radialGradient id="${id}s" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`;
+ const J=[[0,0],[1.6,.4],[-1.2,-.2],[2.2,.3],[-.6,.5],[1,-.3],[-2,.2],[.8,.4],[-1.4,-.4]];
+ let g=`<ellipse cx="31" cy="80" rx="27" ry="7" fill="url(#${id}s)"/>`;
+ for(let q=0;q<k;q++){const y=75-q*5.6,[dx,rot]=J[q],cx=30+dx;
+  g+=`<g transform="rotate(${rot*2} ${cx} ${y})"><path d="M${cx-23} ${y} v3.6 a23 7.4 0 0 0 46 0 v-3.6 z" fill="url(#${id}e)"/><path d="M${cx-23} ${y} v3.6 a23 7.4 0 0 0 46 0 v-3.6 z" fill="url(#${id}r)"/>
+  <ellipse cx="${cx}" cy="${y}" rx="23" ry="7.4" fill="url(#${id}f)"/><ellipse cx="${cx}" cy="${y}" rx="20.5" ry="6.3" fill="none" stroke="${dk}" stroke-opacity=".55" stroke-width=".9"/><ellipse cx="${cx}" cy="${y-.4}" rx="20.5" ry="6.3" fill="none" stroke="${hi}" stroke-opacity=".5" stroke-width=".5"/></g>`}
+ const ty=75-(k-1)*5.6,tx=30+J[k-1][0];
+ return `<svg viewBox="0 0 60 90" aria-hidden="true">${defs}${g}<g transform="rotate(${J[k-1][1]*2} ${tx} ${ty})"><text x="${tx}" y="${ty+2.4}" font-size="6.5" text-anchor="middle" fill="${dk}" fill-opacity=".75" font-family="Cinzel,serif" font-weight="700" transform="scale(1 .9)" transform-origin="${tx} ${ty}">${c.k.toUpperCase()}</text><text x="${tx}" y="${ty+1.9}" font-size="6.5" text-anchor="middle" fill="${hi}" fill-opacity=".5" font-family="Cinzel,serif" font-weight="700" transform="scale(1 .9)" transform-origin="${tx} ${ty}">${c.k.toUpperCase()}</text><path d="M${tx-14} ${ty-3.2} q8 -3.4 18 -2.6" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" fill="none" stroke-linecap="round"/></g></svg>`}
 function when(ts){const d=new Date(ts);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 
 /* ---------- storage ---------- */
