@@ -102,7 +102,7 @@ summary{cursor:pointer;min-height:32px;font-weight:700}
 .rt th{font-size:13px;color:var(--mute);font-weight:500}
 .lnk{background:none;border:0;padding:0;min-height:36px;color:var(--gold2);font-weight:700;text-decoration:underline}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.mule{width:100px;flex:none}.skn{width:72px;flex:none}
+.mule{width:100px;flex:none}.skn{width:84px;flex:none}
 h3{font-family:Cinzel,Georgia,serif;font-size:18px;margin:20px 0 8px}.pname{font-size:24px;margin:4px 0 12px;color:var(--gold2)}
 /* nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
@@ -483,8 +483,21 @@ async function saveM(m,f){const {id,...rest}=m;await save('members',id,{...rest,
 const msort=()=>[...members].sort((a,b)=>a.at-b.at);
 const BAR='M20 12 Q8 75 20 138 L100 138 Q112 75 100 12 Z';
 function barrelSvg(p){const h=126*p,y=138-h;return `<svg viewBox="0 0 120 150" aria-hidden="true"><defs><clipPath id="bclip"><path d="${BAR}"/></clipPath></defs><path d="${BAR}" fill="#5a3a22"/><g clip-path="url(#bclip)"><rect x="0" y="${y}" width="120" height="${h}" fill="#3fa9d8"/><rect x="0" y="${y}" width="120" height="${p?4:0}" fill="#8fd8f5"/></g><path d="${BAR}" fill="none" stroke="#2c1a0e" stroke-width="4"/><path d="M14 40 H106 M11 75 H109 M14 110 H106" stroke="#b9b2a6" stroke-width="5"/></svg>`}
-const SK='M26 6h12v10c14 6 20 20 20 34 0 16-12 26-26 26S6 66 6 50c0-14 6-28 20-34z';
-function skinSvg(id,p){const top=70-50*p;return `<svg viewBox="0 0 64 80" aria-hidden="true" class="skn"><defs><clipPath id="sk${id}"><path d="${SK}"/></clipPath></defs><path d="${SK}" fill="#8a5a33"/><rect clip-path="url(#sk${id})" x="0" y="${top+6}" width="64" height="${80-top}" fill="#3fa9d8" opacity=".85"/><path d="${SK}" fill="none" stroke="#3b2414" stroke-width="3"/><rect x="24" y="2" width="16" height="6" rx="2" fill="#3b2414"/></svg>`}
+const SK='M45 22 C42 32 38 40 31 47 C15 58 9 78 15 93 C21 106 55 106 62 93 C69 78 64 58 55 46 C55 37 57 29 58 22 Z';
+function skinSvg(id,p){const y0=30,y1=103,top=y1-(y1-y0)*p,R='#6b3b1f';
+ const rope=(d,w=2.4)=>`<path d="${d}" fill="none" stroke="${R}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a8693a" stroke-width="${w*.45}" stroke-dasharray="1.6 1.6"/>`;
+ return `<svg viewBox="0 0 80 112" aria-hidden="true" class="skn"><defs><clipPath id="sk${id}"><path d="${SK}"/></clipPath></defs>
+ <path d="M47 23 C34 -4 8 4 18 62" fill="none" stroke="#5a3a22" stroke-width="4.5" stroke-linecap="round"/><path d="M47 23 C34 -4 8 4 18 62" fill="none" stroke="#f1e6cf" stroke-width="2.6" stroke-dasharray="3 2.5" stroke-linecap="round"/>
+ <circle cx="40" cy="6" r="3" fill="none" stroke="#8b8f96" stroke-width="1.6"/>
+ <path d="${SK}" fill="#e9d29a"/>
+ <g clip-path="url(#sk${id})"><rect x="0" y="${top}" width="80" height="${112-top}" fill="#2f8fc4"/><rect x="0" y="${top}" width="80" height="${p>0?2.5:0}" fill="#9fdcf7"/>
+ <path d="${SK}" fill="#c9a15a" fill-opacity=".38"/>
+ ${rope('M8 70 Q38 80 72 66')}${rope('M10 88 Q38 96 70 86')}${rope('M20 52 Q36 62 62 50')}${rope('M30 46 Q22 74 32 104')}${rope('M54 44 Q66 74 50 104')}${rope('M34 44 Q58 66 66 90')}${rope('M52 44 Q24 66 14 88')}
+ <rect x="0" y="97" width="80" height="12" fill="#7a2e1e"/><path d="M14 97v10M22 97v10M30 97v10M38 97v10M46 97v10M54 97v10M62 97v10" stroke="#4e1a10" stroke-width="1.2"/></g>
+ <path d="${SK}" fill="none" stroke="#4a2c15" stroke-width="2.5"/>
+ ${rope('M44 25 Q51 28 58 24',2.8)}
+ <g transform="rotate(18 52 16)"><rect x="46" y="10" width="11" height="12" rx="2" fill="#c08a4a" stroke="#4a2c15" stroke-width="1.6"/><path d="M57 14 q5 4 2 11" fill="none" stroke="#f1e6cf" stroke-width="2.2" stroke-linecap="round"/></g>
+ </svg>`}
 const MULE='<svg viewBox="0 0 80 60" aria-hidden="true" class="mule"><path d="M14 30q2-10 14-10h22q8 0 10-6l4-8 4 2-2 10q6 4 4 12l-4 2-4-4-2 2v20h-5V36H24v14h-5V36q-6-2-5-6z" fill="#8c6b4f" stroke="#3b2414" stroke-width="2"/><path d="M62 6l-3-5M66 8l2-6" stroke="#3b2414" stroke-width="2"/><circle cx="64" cy="16" r="1.5" fill="#1b0f08"/><path d="M14 30q-6 4-8 12" stroke="#3b2414" stroke-width="2" fill="none"/></svg>';
 function rIcons(n,max){n=+n||0;const f=Math.floor(n),h=n-f>=.5,k=Math.min(f,max);return `<div class="rations" aria-hidden="true">${'<i></i>'.repeat(k)}${h&&f<max?'<i class="h"></i>':''}${f>max?`<span>+${r1v(n-max)}</span>`:''}</div>`}
 /* counter: key, value, step, buttons [[delta,label]] */
