@@ -182,7 +182,10 @@ nav button{z-index:0}
 #install div{flex:1;font-size:15px;line-height:1.3}
 @media(display-mode:standalone){#install{display:none!important}}
 body:not([data-v=tresor]) #purse,body:not([data-v=tresor]) .total,body:not([data-v=tresor]) header .sub{display:none}
-body:not([data-v=tresor]) header{padding-bottom:14px}
+body:not([data-v=tresor]) header{padding-top:10px;padding-bottom:10px}
+body:not([data-v=tresor]) .sign small{display:none}
+body:not([data-v=tresor]) .sign{padding:4px 14px 6px}
+body:not([data-v=tresor]) .sign h1{font-size:22px}
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--wood);flex:none;background:var(--bg2)}
 .av.sm{width:30px;height:30px;vertical-align:middle;margin-right:8px}
 .av.xs{width:24px;height:24px;border-width:1.5px;margin:-4px 6px -4px -6px;vertical-align:middle}
@@ -212,6 +215,37 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 .txbox[open] summary::after{transform:rotate(180deg)}
 .txbox .list{margin-top:10px}
 .muleimg{width:130px;flex:none;object-fit:contain}
+.pid{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 3px 0 rgba(120,90,40,.12)}
+.pid .pname{margin:0;font-size:22px}
+.zoomable{padding:0;border:0;background:none;border-radius:50%;min-height:0;flex:none;position:relative}
+.zoomable::after{content:"⤢";position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--forest);color:#f6eedd;font-size:13px;line-height:22px;text-align:center}
+.pface{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:block;background:var(--bg2)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{font-size:12.5px;padding:1px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--mute)}
+.pill.warn{background:#f6d9cf;border-color:#e3a593;color:var(--red)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column}
+.th{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.trow{display:flex;align-items:center;gap:6px;margin:4px 0 6px}.trow.col{flex-direction:column;align-items:flex-start;gap:2px}
+.trow svg.skn{width:46px;flex:none}.trow small{color:var(--mute)}
+.tile .quiver{width:58px}
+.tile .rations{margin-top:0;min-height:14px;gap:3px}.tile .rations i{width:16px;height:12px;box-shadow:inset 0 -3px 0 #7d5326}.tile .rations i.h{width:8px}
+input.bignum{width:2.9ch;field-sizing:content;min-width:1.6ch;text-align:right;min-height:40px;padding:2px 4px;border:1px dashed transparent;background:transparent;font-size:28px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+input.bignum:focus{border-color:var(--line);background:var(--bg)}
+input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto}.btns2.one{grid-template-columns:1fr}
+.btns2 button{min-height:42px;padding:4px 6px;font-size:15px}
+.olist{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px;font-size:15px}
+.orow{display:flex;align-items:center;gap:4px}.orow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow button{min-height:30px;width:30px;padding:0;border-radius:8px}.orow b{min-width:22px;text-align:center;color:var(--gold2)}
+.psec{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 4px}
+.pst{font-family:Cinzel,Georgia,serif;font-size:15px;font-weight:700}
+.psec .lnk{font-size:13px;color:var(--mute);min-height:32px}
+.gear{display:flex;flex-wrap:wrap;gap:5px}.gear span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px}
+.gear button{border-radius:99px;min-height:40px;font-size:15px}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(30,20,8,.85);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.zoom img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
+.zoom button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;border-radius:50%;background:var(--card)}
 .quiver{width:84px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.3))}
 </style>
 </head>
@@ -284,6 +318,7 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 </section>
 </main>
 
+<div id="zoom" class="zoom hidden" role="dialog" aria-label="Portrait en grand"><img alt=""><button aria-label="Fermer">✕</button></div>
 <div id="install" class="hidden" role="dialog" aria-label="Installer l'appli"><img src="icon-192.png" alt=""><div><b>Installer Trésor</b><br>Ajoute l'appli à ton écran d'accueil.</div><button class="ghost" id="instNo" aria-label="Plus tard">✕</button><button class="pri" id="instYes">Installer</button></div>
 <nav aria-label="Sections">
 <button data-v="tresor" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></svg>Trésor</button>
@@ -628,22 +663,41 @@ function panelMule(v){const inCart=items.filter(i=>(i.holder||COMMON)==='Chariot
  <h3>Charge</h3><div class="list">${loadRows()}</div>
  <p class="note"><b>Dans la charrette :</b> ${li(inCart)}<br><b>Sur Tu :</b> ${li(onMule)}</p>
  <div class="btn-row"><button data-goitems="Chariot">Voir le matériel de la charrette</button><button data-goitems="Mule">Voir le matériel de Tu</button></div>`}
-function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/fl[eè]ch/i.test(c.name));
- return `<div class="viv">
- <div class="barrel-box">${skinSvg(esc(m.id),Math.max(0,Math.min(1,l/v.skinCap)))}<div><div class="note">Eau dans l'outre (L)</div>${ctr('m:'+m.id+':skin',l,0.5,[[-0.5,'Boire ½ L'],[-1,'Boire 1 L']],'/ '+r1v(v.skinCap)+' L')}<div class="btn-row"><button data-fill="${esc(m.id)}">Remplir au tonneau</button></div></div></div>
- <div class="ration-box"><div class="note">Rations</div>${rIcons(m.rat,20)}${ctr('m:'+m.id+':rat',m.rat,0.5,[[-0.5,'Manger ½'],[-1,'Manger 1'],[1,'+1']])}<div class="btn-row"><button data-take="${esc(m.id)}">Prendre 1 dans le commun</button></div></div>
- ${cons.map(c=>{const fl=/fl[eè]ch/i.test(c.name),box=`<div class="note" style="display:flex;justify-content:space-between;align-items:center">${esc(c.name)}<button class="ghost" data-rmc="${esc(m.id)}:${esc(c.id)}" aria-label="Retirer ${esc(c.name)}" style="min-height:36px">✕</button></div>${ctr('m:'+m.id+':c:'+c.id,c.n,1,[[-1,'−1'],[1,'+1'],[10,'+10']])}`;return fl?`<div class="ration-box barrel-box">${img('portraits/carquois.webp','quiver')}<div style="flex:1">${box}</div></div>`:`<div class="ration-box">${box}</div>`}).join('')}
- <div class="ration-box"><div class="note">Autre consommable à suivre</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}</div>
- </div>`}
+function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/fl[eè]ch/i.test(c.name)),rat=+m.rat||0;
+ const fls=cons.filter(c=>/fl[eè]ch/i.test(c.name)),oth=cons.filter(c=>!/fl[eè]ch/i.test(c.name));
+ const wp=l<=0?'<span class="pill warn">Outre vide</span>':l>=v.skinCap?'<span class="pill">Outre pleine</span>':l<=v.skinCap/4?'<span class="pill warn">Outre presque vide</span>':'';
+ const mine=items.filter(i=>i.holder===m.name),kg=mine.reduce((s,i)=>s+(+i.w||0)*(+i.qty||0),0);
+ const num=(key,val,step)=>`<input class="bignum" data-set="${esc(key)}" type="number" min="0" step="${step}" inputmode="decimal" value="${rnd(+val||0)}" aria-label="Quantité">`;
+ const b2=(key,x,y)=>`<div class="btns2"><button data-k="${esc(key)}" data-d="${x[0]}">${x[1]}</button>${y}</div>`;
+ const kS='m:'+m.id+':skin',kR='m:'+m.id+':rat';
+ return `<div class="pid">${m.img?`<button class="zoomable" data-zoom="${esc(m.img)}" aria-label="Voir le portrait de ${esc(m.name)} en grand">${img(m.face||m.img,'pface')}</button>`:img(m.face,'pface')}<div><h3 class="pname">${esc(m.name)}</h3><div class="pills"><span class="pill${rat<1?' warn':''}">${rat<1?'Plus de ration':'≈ '+Math.floor(rat)+' jour'+(rat>=2?'s':'')+' de rations'}</span>${wp}</div></div></div>
+ <div class="tiles">
+ <div class="tile"><div class="th">Eau<span>/ ${r1v(v.skinCap)} L</span></div><div class="trow">${skinSvg(esc(m.id),Math.max(0,Math.min(1,l/v.skinCap)))}${num(kS,l,0.5)}<small>L</small></div>${b2(kS,[-0.5,'Boire ½'],`<button class="pri" data-fill="${esc(m.id)}">Remplir</button>`)}</div>
+ <div class="tile"><div class="th">Rations<span>perso</span></div><div class="trow col">${num(kR,rat,0.5)}${rIcons(rat,8)}</div>${b2(kR,[-0.5,'Manger ½'],`<button data-take="${esc(m.id)}">+1 commun</button>`)}</div>
+ ${fls.map(c=>{const k='m:'+m.id+':c:'+c.id;return `<div class="tile"><div class="th">${esc(c.name)}</div><div class="trow">${img('portraits/carquois.webp','quiver')}${num(k,c.n,1)}</div>${b2(k,[-1,'−1'],`<button data-k="${esc(k)}" data-d="1">+1</button>`)}</div>`}).join('')}
+ <div class="tile"><div class="th">Autres</div><div class="olist">${oth.map(c=>{const k='m:'+m.id+':c:'+c.id;return `<div class="orow"><span>${esc(c.name)}</span><button data-k="${esc(k)}" data-d="-1" aria-label="${esc(c.name)} : un de moins">−</button><b>${r1v(+c.n||0)}</b><button data-k="${esc(k)}" data-d="1" aria-label="${esc(c.name)} : un de plus">+</button></div>`}).join('')||'<span class="note">Rien d\'autre pour l\'instant</span>'}</div>
+  <div class="btns2 one"><button data-gerer="${esc(m.id)}" aria-expanded="${gerer===m.id}">Gérer · ＋ ajouter</button></div></div>
+ </div>
+ ${gerer===m.id?`<div class="ration-box" style="margin-top:8px"><div class="note">Ajouter un consommable</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}${cons.length?`<div class="btn-row">${cons.map(c=>`<button class="dang" data-rmc="${esc(m.id)}:${esc(c.id)}">✕ ${esc(c.name)}</button>`).join('')}</div>`:''}</div>`:''}
+ <div class="psec"><span class="pst">Ce que je porte</span><button class="lnk" data-goitems="${esc(m.name)}">${mine.length} objet${mine.length>1?'s':''}${kg?' · '+r1v(kg)+' kg':''} ▸</button></div>
+ <div class="gear">${mine.map(i=>`<span>${esc(i.name)}${+i.qty>1?' ×'+esc(i.qty):''}</span>`).join('')||'<span class="note" style="border:0;background:none">Rien à son nom. Choisis « '+esc(m.name)+' » comme porteur dans Matériel.</span>'}</div>
+ <div class="psec"><span class="pst">Raccourcis</span></div>
+ <div class="gear"><button id="fillAll">💧 Remplir toutes les outres</button><button id="endDay">🌙 Fin de journée</button></div>`}
+let gerer=null;
 function renderViv(){const v=V(),ms=msort();
  const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette',f:'portraits/tu-visage.webp'},{id:'commun',l:'Commun'}];
  const cur=tabs.some(t=>t.id===vtab)?vtab:'recap';
  $('vtabs').innerHTML=tabs.map(t=>`<button class="chip" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}">${img(t.f,'av xs')}${esc(t.l)}</button>`).join('');
  const ae=document.activeElement;if(ae&&$('vpanel').contains(ae)&&ae.tagName==='INPUT')return;
  const m=cur.startsWith('m:')&&members.find(x=>'m:'+x.id===cur);
- $('vpanel').innerHTML=cur==='commun'?panelCommun(v):cur==='mule'?panelMule(v):m?(m.img?`<div class="hero">${img(m.img,'full')}<h3 class="pname">${esc(m.name)}</h3></div>`:`<h3 class="pname">${esc(m.name)}</h3>`)+panelPerso(v,m):panelRecap(v,ms)}
+ $('vpanel').innerHTML=cur==='commun'?panelCommun(v):cur==='mule'?panelMule(v):m?panelPerso(v,m):panelRecap(v,ms)}
+function zoom(u){if(!/^portraits\/[a-z0-9-]+\.(webp|png|jpg)$/.test(u))return;const z=$('zoom');z.querySelector('img').src=u;z.classList.remove('hidden');z.querySelector('button').focus()}
+$('zoom').addEventListener('click',()=>$('zoom').classList.add('hidden'));
+addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.add('hidden')});
 $('v-vivres').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const v=V();
  if(b.dataset.vt){vtab=b.dataset.vt;ls.set('tresor-vtab',vtab);$('dayMsg').classList.add('hidden');renderViv();return}
+ if(b.dataset.zoom){return zoom(b.dataset.zoom)}
+ if(b.dataset.gerer){gerer=gerer===b.dataset.gerer?null:b.dataset.gerer;renderViv();if(gerer)$('nc-'+gerer)?.focus();return}
  if(b.dataset.k){return setK(b.dataset.k,getK(b.dataset.k)+(+b.dataset.d)).catch(()=>{})}
  if(b.dataset.w==='full'){v.water=v.cap;return saveViv(v)}
  if(b.dataset.mw){if(!v.muleNeed||!v.water)return;v.water=Math.max(0,v.water-v.muleNeed);return saveViv(v)}
