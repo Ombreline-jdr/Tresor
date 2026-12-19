@@ -620,7 +620,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;try{if(localS
 document.getElementById('instYes').onclick=async()=>{b.classList.add('hidden');if(ev){ev.prompt();await ev.userChoice;ev=null}};
 document.getElementById('instNo').onclick=()=>{b.classList.add('hidden');try{localStorage.setItem('tresor-noinstall','1')}catch{}};
 addEventListener('appinstalled',()=>b.classList.add('hidden'));
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{}));}
 </script>
 </body>
 </html>
