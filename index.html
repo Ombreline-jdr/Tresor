@@ -204,7 +204,7 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 .find .fnopic{display:grid;place-items:center;margin:0 8px;aspect-ratio:1;border-radius:8px;background:radial-gradient(circle,#fff8e6,#e8d4a8);font-size:40px;color:#b08a4a}
 .find .fmeta{font-size:13px;color:var(--mute);margin:6px 8px 0}
 .fprev{width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:8px;background:var(--bg2)}
-.txbox{margin-top:22px;padding:0;background:none;border:0;box-shadow:none}
+.txbox{margin-top:18px;padding:0;background:none;border:0;box-shadow:none}
 .txbox summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px}
 .txbox summary::-webkit-details-marker{display:none}
 .txbox .sumh{display:inline-block;font:400 21px/1.05 "IM Fell English SC",serif;background:linear-gradient(#f1dcab,#e2c487);color:#4a3015;padding:6px 26px 7px;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
@@ -232,9 +232,10 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 <button id="bSplit">Partager</button>
 </div>
 <div id="supplies" class="supplies" role="button" tabindex="0" aria-label="Voir les vivres communs"></div>
-<h2>Trouvailles</h2>
-<div id="finds" class="finds"></div>
+<details id="findBox" class="txbox" open><summary><span class="sumh">Trouvailles</span><span class="note" id="findCount"></span></summary>
+<div id="finds" class="finds" style="margin-top:10px"></div>
 <div class="btns"><button class="pri" id="bFind">Ajouter une trouvaille</button></div>
+</details>
 <details id="txBox" class="txbox"><summary><span class="sumh">Derniers mouvements</span><span class="note" id="txCount"></span></summary>
 <div id="lastTx" class="list"></div>
 </details>
@@ -410,6 +411,7 @@ function render(){
  $('totItems').textContent=iv?`+ ${(Math.round(iv*100)/100).toLocaleString('fr-FR')} po en objets`:'';
  const sorted=[...tx].sort((a,b)=>b.at-a.at);
  const txRow=t=>{const v=cpOf(t.c||{});return `<div class="row"><div class="main" data-etx="${esc(t.id)}" style="cursor:pointer"><div class="t">${esc(t.label||(v>=0?'Ajout':'Dépense'))}</div><div class="m">${esc(coinStr(t.c||{}))}${t.who?' · '+esc(t.who):''} · ${when(t.at)}</div></div><b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${fmtCp(Math.abs(v))}</b><button class="ghost" data-undo="${esc(t.id)}" aria-label="Annuler ce mouvement">✕</button></div>`};
+ $('findCount').textContent=finds.length?`${finds.length} trouvaille${finds.length>1?'s':''}`:'';
  $('txCount').textContent=tx.length?`${tx.length} mouvement${tx.length>1?'s':''}`:'';
  $('finds').innerHTML=[...finds].sort((a,b)=>b.at-a.at).map(f=>`<button class="find" data-find="${esc(f.id)}"><span class="fban">${esc(f.name)}</span>${/^data:image\/jpeg;base64,/.test(f.pic||'')?`<img src="${f.pic}" alt="">`:'<span class="fnopic" aria-hidden="true">✦</span>'}<span class="fmeta">${esc([f.where,f.who].filter(Boolean).join(' · ')||'Trouvaille')}</span></button>`).join('')||'<p class="empty">Rien pour l\'instant. Ajoutez les cartes, lettres, clés ou bizarreries ramassées en route.</p>';
  try{const v=V(),pc=Math.max(0,Math.min(1,v.water/v.cap));$('supplies').innerHTML=`<div class="sup">${barrelSvg(pc)}<div><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L<div class="bar"><i style="width:${pc*100}%"></i></div><span class="note">Tonneau</span></div></div><div class="sup"><div style="flex:1"><b>${r1v(v.rations)}</b> rations${rIcons(v.rations,12)}<span class="note">Rations communes</span></div></div>`}catch{}
@@ -547,6 +549,8 @@ $('dFind').addEventListener('close',()=>{$('fdDel').textContent='Supprimer';dele
 const goCommun=()=>{vtab='commun';try{localStorage.setItem('tresor-vtab','commun')}catch{}document.querySelector('nav button[data-v="vivres"]').click();renderViv()};
 $('supplies').addEventListener('click',goCommun);$('supplies').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goCommun()}});
 try{$('txBox').open=localStorage.getItem('tresor-txopen')==='1'}catch{}
+try{if(localStorage.getItem('tresor-findopen')==='0')$('findBox').open=false}catch{}
+$('findBox').addEventListener('toggle',()=>{try{localStorage.setItem('tresor-findopen',$('findBox').open?'1':'0')}catch{}});
 $('txBox').addEventListener('toggle',()=>{try{localStorage.setItem('tresor-txopen',$('txBox').open?'1':'0')}catch{}});
 
 /* ---------- vivres ---------- */
