@@ -183,6 +183,14 @@ nav button{z-index:0}
 @media(display-mode:standalone){#install{display:none!important}}
 body:not([data-v=tresor]) #purse,body:not([data-v=tresor]) .total,body:not([data-v=tresor]) header .sub{display:none}
 body:not([data-v=tresor]) header{padding-bottom:14px}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--wood);flex:none;background:var(--bg2)}
+.av.sm{width:30px;height:30px;vertical-align:middle;margin-right:8px}
+.av.xs{width:24px;height:24px;border-width:1.5px;margin:-4px 6px -4px -6px;vertical-align:middle}
+.lnk{display:inline-flex;align-items:center}
+.vt .chip{display:inline-flex;align-items:center}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--card) radial-gradient(circle at 50% 40%,#fff8e6 0,transparent 70%);border:2px solid var(--line);border-radius:18px;padding:12px 12px 6px;margin-bottom:12px;box-shadow:0 3px 0 rgba(120,90,40,.15)}
+.hero .full{max-height:340px;max-width:100%;object-fit:contain;border-radius:12px}
+.hero .pname{margin:8px 0 4px}
 </style>
 </head>
 <body data-v="tresor">
@@ -322,6 +330,7 @@ const COINS=[
  {k:'pa',n:'Argent',cp:10,f:'#c9ced6',s:'#7c838f'},
  {k:'pc',n:'Cuivre',cp:1,f:'#d9814a',s:'#8a4a22'}];
 const CATS=['Équipement','Consommable','Magique','Trésor','Monture & véhicule','Autre'];
+const img=(u,c)=>/^portraits\/[a-z0-9-]+\.(webp|png|jpg)$/.test(u||'')?`<img class="${c}" src="${u}" alt="" loading="lazy">`:'';
 const COMMON='Chariot',CARRIERS=['Chariot','Mule'],LEGACY='Coffre commun';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -366,7 +375,7 @@ function render(){
  const medal=v=>{v=+v||0;if(!v)return'';const [c,n,u]=v>=1?['',Math.round(v*100)/100,'po']:v>=.1?['sv',Math.round(v*10),'pa']:['cu',Math.round(v*100),'pc'];return `<span class="medal ${c}">${esc(String(n).replace('.',','))}<small>${u}</small></span>`};
  $('items').innerHTML=its.map(i=>`<div class="row">${medal(i.val)}<div class="main" data-edit="${esc(i.id)}" style="cursor:pointer"><div class="t">${esc(i.name)}<span class="tag">${esc(i.cat||'Autre')}</span></div><div class="m">${esc(i.holder||COMMON)}${+i.val?' · '+esc(i.val)+' po pièce':''}${+i.w?' · '+esc(i.w)+' kg':''}${i.note?' · '+esc(i.note):''}</div></div><div class="qty"><button data-q="-1" data-id="${esc(i.id)}" aria-label="Un de moins">−</button><b>${esc(i.qty)}</b><button data-q="1" data-id="${esc(i.id)}" aria-label="Un de plus">+</button></div></div>`).join('')||'<p class="empty">Aucun objet commun. Ajoutez la corde, les torches, les potions…</p>';
  const ms=[...members].sort((a,b)=>a.at-b.at);
- $('members').innerHTML=ms.map(m=>`<div class="row"><div class="main t">${esc(m.name)}</div><button class="ghost" data-rmem="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">Retirer</button></div>`).join('')||'<p class="empty">Ajoutez les personnages du groupe.</p>';
+ $('members').innerHTML=ms.map(m=>`<div class="row">${img(m.face,'av')}<div class="main t">${esc(m.name)}</div><button class="ghost" data-rmem="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">Retirer</button></div>`).join('')||'<p class="empty">Ajoutez les personnages du groupe.</p>';
  const me=ls.get('tresor-me')||'';
  const opts=(sel,extra)=>[extra,...ms.map(m=>m.name)].filter(x=>x!==undefined).map(n=>`<option ${n===sel?'selected':''} value="${esc(n)}">${esc(n||'—')}</option>`).join('');
  $('me').innerHTML=opts(me,'');
@@ -499,7 +508,7 @@ function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.fl
  <div class="ration-box"><div class="big"><b>${r1v(v.rations)}</b> rations communes</div>${rIcons(v.rations,30)}</div>
  </div>
  <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Eau</th><th>Rations</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
- ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${esc(m.name)}</button></td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
+ ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${img(m.face,'av sm')}${esc(m.name)}</button></td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
  <tr><td><button class="lnk" data-vt="mule">Mule</button></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
  </tbody></table></div>
  <div class="btn-row"><button data-w="full">Remplir le tonneau</button><button id="fillAll">Remplir toutes les outres</button></div>
@@ -533,12 +542,12 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  <div class="ration-box"><div class="note">Autre consommable à suivre</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}</div>
  </div>`}
 function renderViv(){const v=V(),ms=msort();
- const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name})),{id:'mule',l:'Mule & chariot'},{id:'commun',l:'Commun'}];
+ const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Mule & chariot'},{id:'commun',l:'Commun'}];
  const cur=tabs.some(t=>t.id===vtab)?vtab:'recap';
- $('vtabs').innerHTML=tabs.map(t=>`<button class="chip" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}">${esc(t.l)}</button>`).join('');
+ $('vtabs').innerHTML=tabs.map(t=>`<button class="chip" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}">${img(t.f,'av xs')}${esc(t.l)}</button>`).join('');
  const ae=document.activeElement;if(ae&&$('vpanel').contains(ae)&&ae.tagName==='INPUT')return;
  const m=cur.startsWith('m:')&&members.find(x=>'m:'+x.id===cur);
- $('vpanel').innerHTML=cur==='commun'?panelCommun(v):cur==='mule'?panelMule(v):m?`<h3 class="pname">${esc(m.name)}</h3>`+panelPerso(v,m):panelRecap(v,ms)}
+ $('vpanel').innerHTML=cur==='commun'?panelCommun(v):cur==='mule'?panelMule(v):m?(m.img?`<div class="hero">${img(m.img,'full')}<h3 class="pname">${esc(m.name)}</h3></div>`:`<h3 class="pname">${esc(m.name)}</h3>`)+panelPerso(v,m):panelRecap(v,ms)}
 $('v-vivres').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const v=V();
  if(b.dataset.vt){vtab=b.dataset.vt;ls.set('tresor-vtab',vtab);$('dayMsg').classList.add('hidden');renderViv();return}
  if(b.dataset.k){return setK(b.dataset.k,getK(b.dataset.k)+(+b.dataset.d)).catch(()=>{})}
