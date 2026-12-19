@@ -191,6 +191,26 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 .hero{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--card) radial-gradient(circle at 50% 40%,#fff8e6 0,transparent 70%);border:2px solid var(--line);border-radius:18px;padding:12px 12px 6px;margin-bottom:12px;box-shadow:0 3px 0 rgba(120,90,40,.15)}
 .hero .full{max-height:340px;max-width:100%;object-fit:contain;border-radius:12px}
 .hero .pname{margin:8px 0 4px}
+.supplies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px;cursor:pointer}
+.sup{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 rgba(120,90,40,.15)}
+.sup svg{width:44px;flex:none}.sup b{font-size:24px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.sup .bar{height:7px;border-radius:9px;background:var(--bg2);margin:4px 0 2px;overflow:hidden}.sup .bar i{display:block;height:100%;background:#2f8fc4;border-radius:9px}
+.sup .rations{margin:4px 0 2px;min-height:0}.sup .rations i{width:14px;height:10px}
+.finds .empty{grid-column:1/-1}
+.finds{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.find{display:flex;flex-direction:column;align-items:stretch;padding:0 0 8px;background:var(--card);border:3px solid #3a2816;border-radius:14px;overflow:hidden;text-align:center;min-height:0}
+.find .fban{display:block;margin:8px 8px 6px;padding:5px 8px;background:linear-gradient(#f1dcab,#d9b878);color:#4a3015;font:400 15px/1.2 "IM Fell English SC",serif;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.find img{width:calc(100% - 16px);margin:0 8px;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.find .fnopic{display:grid;place-items:center;margin:0 8px;aspect-ratio:1;border-radius:8px;background:radial-gradient(circle,#fff8e6,#e8d4a8);font-size:40px;color:#b08a4a}
+.find .fmeta{font-size:13px;color:var(--mute);margin:6px 8px 0}
+.fprev{width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:8px;background:var(--bg2)}
+.txbox{margin-top:22px;padding:0;background:none;border:0;box-shadow:none}
+.txbox summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px}
+.txbox summary::-webkit-details-marker{display:none}
+.txbox .sumh{display:inline-block;font:400 21px/1.05 "IM Fell English SC",serif;background:linear-gradient(#f1dcab,#e2c487);color:#4a3015;padding:6px 26px 7px;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.txbox summary::after{content:"▾";margin-left:auto;font-size:20px;color:var(--wood);transition:transform .2s}
+.txbox[open] summary::after{transform:rotate(180deg)}
+.txbox .list{margin-top:10px}
 </style>
 </head>
 <body data-v="tresor">
@@ -210,8 +230,13 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 <button id="bPay">Dépenser</button>
 <button id="bSplit">Partager</button>
 </div>
-<h2>Derniers mouvements</h2>
+<div id="supplies" class="supplies" role="button" tabindex="0" aria-label="Voir les vivres communs"></div>
+<h2>Trouvailles</h2>
+<div id="finds" class="finds"></div>
+<div class="btns"><button class="pri" id="bFind">Ajouter une trouvaille</button></div>
+<details id="txBox" class="txbox"><summary><span class="sumh">Derniers mouvements</span><span class="note" id="txCount"></span></summary>
 <div id="lastTx" class="list"></div>
+</details>
 </section>
 
 <section id="v-materiel" class="hidden">
@@ -317,6 +342,24 @@ body:not([data-v=tresor]) header{padding-bottom:14px}
 <div class="btns"><button type="button" class="ghost" data-close>Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
 </form></dialog>
 
+<dialog id="dFind"><form id="fFind" method="dialog">
+<h2 id="dfTitle">Nouvelle trouvaille</h2>
+<label for="fdName">Quoi ?</label>
+<input id="fdName" required placeholder="Ex. carte déchirée du marais" autocomplete="off">
+<label for="fdNote">Description</label>
+<textarea id="fdNote" rows="3" placeholder="Ce qu'on y voit, ce qu'on en sait…"></textarea>
+<div class="g2">
+<div><label for="fdWhere">Trouvée où ?</label><input id="fdWhere" autocomplete="off" placeholder="Ex. ruines de Vorn"></div>
+<div><label for="fdWho">Par qui ?</label><select id="fdWho"></select></div>
+</div>
+<label for="fdPic">Photo ou dessin (facultatif)</label>
+<input id="fdPic" type="file" accept="image/*">
+<img id="fdPrev" class="fprev hidden" alt="">
+<button type="button" class="ghost hidden" id="fdNoPic">Retirer la photo</button>
+<p class="err" id="fdErr"></p>
+<div class="btns"><button type="button" class="dang hidden" id="fdDel">Supprimer</button><span style="flex:1"></span><button type="button" class="ghost" data-close>Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+</form></dialog>
+
 <dialog id="dConfirm"><form method="dialog">
 <h2>Annuler ce mouvement ?</h2>
 <p id="cfTxt" class="note"></p>
@@ -336,7 +379,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-let db=null,tx=[],items=[],members=[],cap={},viv={},cat='Tout',hold='Tous',editId=null,mode='add',pendingDel=null,local=false;
+let db=null,tx=[],items=[],finds=[],members=[],cap={},viv={},cat='Tout',hold='Tous',editId=null,mode='add',pendingDel=null,local=false;
 
 const fmtCp=cp=>{const po=cp/100;return (Math.round(po*100)/100).toLocaleString('fr-FR')+' po'};
 const zero=()=>Object.fromEntries(COINS.map(c=>[c.k,0]));
@@ -350,9 +393,9 @@ function coinSvg(c,n){const k=n>0?Math.min(9,1+Math.floor(Math.log10(n)*2.6)):0;
 function when(ts){const d=new Date(ts);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 
 /* ---------- storage ---------- */
-async function save(col,id,obj){if(local){const a={tx,items,members}[col],i=a.findIndex(x=>x.id===id);obj={...obj,id};i<0?a.push(obj):a[i]=obj;render();return}
+async function save(col,id,obj){if(local){const a={tx,items,finds,members}[col],i=a.findIndex(x=>x.id===id);obj={...obj,id};i<0?a.push(obj):a[i]=obj;render();return}
  await db.doc(col+'/'+id).set(obj)}
-async function del(col,id){if(local){const a={tx,items,members}[col],i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);render();return}
+async function del(col,id){if(local){const a={tx,items,finds,members}[col],i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);render();return}
  await db.doc(col+'/'+id).delete()}
 function goLocal(msg){local=true;$('banner').textContent=msg;$('banner').classList.remove('hidden');$('status').textContent='Mode essai : rien n\'est sauvegardé.';render()}
 
@@ -365,6 +408,9 @@ function render(){
  $('totItems').textContent=iv?`+ ${(Math.round(iv*100)/100).toLocaleString('fr-FR')} po en objets`:'';
  const sorted=[...tx].sort((a,b)=>b.at-a.at);
  const txRow=t=>{const v=cpOf(t.c||{});return `<div class="row"><div class="main" data-etx="${esc(t.id)}" style="cursor:pointer"><div class="t">${esc(t.label||(v>=0?'Ajout':'Dépense'))}</div><div class="m">${esc(coinStr(t.c||{}))}${t.who?' · '+esc(t.who):''} · ${when(t.at)}</div></div><b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${fmtCp(Math.abs(v))}</b><button class="ghost" data-undo="${esc(t.id)}" aria-label="Annuler ce mouvement">✕</button></div>`};
+ $('txCount').textContent=tx.length?`${tx.length} mouvement${tx.length>1?'s':''}`:'';
+ $('finds').innerHTML=[...finds].sort((a,b)=>b.at-a.at).map(f=>`<button class="find" data-find="${esc(f.id)}"><span class="fban">${esc(f.name)}</span>${/^data:image\/jpeg;base64,/.test(f.pic||'')?`<img src="${f.pic}" alt="">`:'<span class="fnopic" aria-hidden="true">✦</span>'}<span class="fmeta">${esc([f.where,f.who].filter(Boolean).join(' · ')||'Trouvaille')}</span></button>`).join('')||'<p class="empty">Rien pour l\'instant. Ajoutez les cartes, lettres, clés ou bizarreries ramassées en route.</p>';
+ try{const v=V(),pc=Math.max(0,Math.min(1,v.water/v.cap));$('supplies').innerHTML=`<div class="sup">${barrelSvg(pc)}<div><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L<div class="bar"><i style="width:${pc*100}%"></i></div><span class="note">Tonneau</span></div></div><div class="sup"><div style="flex:1"><b>${r1v(v.rations)}</b> rations${rIcons(v.rations,12)}<span class="note">Rations communes</span></div></div>`}catch{}
  $('lastTx').innerHTML=sorted.slice(0,5).map(txRow).join('')||'<p class="empty">La bourse est vide. Touchez « Ajouter » après votre premier butin.</p>';
  $('allTx').innerHTML=sorted.map(txRow).join('')||'<p class="empty">Aucun mouvement pour l\'instant.</p>';
  const used=['Tout',...CATS.filter(c=>items.some(i=>i.cat===c))];if(!used.includes(cat))cat='Tout';
@@ -472,6 +518,34 @@ $('fMem').addEventListener('submit',async e=>{e.preventDefault();const n=$('memN
 $('members').addEventListener('click',async e=>{const b=e.target.closest('[data-rmem]');if(b)try{await del('members',b.dataset.rmem)}catch{}});
 for(const h of CARRIERS)$('cap'+h).addEventListener('change',async()=>{const v=Math.max(0,+$('cap'+h).value||0);const n={...cap,[h]:v};if(local){cap=n;render();return}try{await db.doc('settings/cap').set(n)}catch{}});
 $('me').onchange=()=>{ls.set('tresor-me',$('me').value);render()};
+
+/* ---------- trouvailles ---------- */
+let fEdit=null,fPic='';
+function openFind(id){const f=finds.find(x=>x.id===id)||{};fEdit=id||null;fPic=f.pic||'';
+ $('dfTitle').textContent=id?'Trouvaille':'Nouvelle trouvaille';$('fdName').value=f.name||'';$('fdNote').value=f.note||'';$('fdWhere').value=f.where||'';
+ const ns=['',...msort().map(m=>m.name)];if(f.who&&!ns.includes(f.who))ns.push(f.who);const me=f.who??(ls.get('tresor-me')||'');
+ $('fdWho').innerHTML=ns.map(n=>`<option value="${esc(n)}" ${n===me?'selected':''}>${esc(n||'—')}</option>`).join('');
+ $('fdPic').value='';showPic();$('fdErr').textContent='';$('fdDel').classList.toggle('hidden',!id);$('dFind').showModal()}
+function showPic(){const ok=/^data:image\/jpeg;base64,/.test(fPic);$('fdPrev').classList.toggle('hidden',!ok);$('fdNoPic').classList.toggle('hidden',!ok);if(ok)$('fdPrev').src=fPic;else $('fdPrev').removeAttribute('src')}
+$('bFind').onclick=()=>openFind();
+$('finds').addEventListener('click',e=>{const b=e.target.closest('[data-find]');if(b)openFind(b.dataset.find)});
+$('fdNoPic').onclick=()=>{fPic='';showPic()};
+$('fdPic').addEventListener('change',()=>{const file=$('fdPic').files[0];if(!file)return;$('fdErr').textContent='Préparation de l\'image…';
+ const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,M=900;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(url);
+  let q=.78,d=cv.toDataURL('image/jpeg',q);while(d.length>600000&&q>.35){q-=.1;d=cv.toDataURL('image/jpeg',q)}
+  if(d.length>800000){$('fdErr').textContent='Image trop lourde, essaie une autre photo.';return}fPic=d;showPic();$('fdErr').textContent=''};
+ im.onerror=()=>{$('fdErr').textContent='Impossible de lire cette image.'};im.src=url});
+$('fFind').addEventListener('submit',async e=>{e.preventDefault();const name=$('fdName').value.trim();if(!name){$('fdErr').textContent='Donne-lui un nom.';return}
+ const old=finds.find(x=>x.id===fEdit);const o={name:name.slice(0,80),note:$('fdNote').value.trim().slice(0,1000),where:$('fdWhere').value.trim().slice(0,80),who:$('fdWho').value,pic:fPic,at:old?.at||Date.now()};
+ try{await save('finds',fEdit||uid(),o);$('dFind').close()}catch{$('fdErr').textContent='Échec de l\'enregistrement. Réessaie.'}});
+$('fdDel').onclick=async()=>{if(fEdit&&$('fdDel').dataset.sure){try{await del('finds',fEdit)}catch{}$('fdDel').textContent='Supprimer';delete $('fdDel').dataset.sure;$('dFind').close()}else{$('fdDel').dataset.sure='1';$('fdDel').textContent='Vraiment supprimer ?'}};
+$('dFind').addEventListener('close',()=>{$('fdDel').textContent='Supprimer';delete $('fdDel').dataset.sure});
+/* summary card & movements fold */
+const goCommun=()=>{vtab='commun';try{localStorage.setItem('tresor-vtab','commun')}catch{}document.querySelector('nav button[data-v="vivres"]').click();renderViv()};
+$('supplies').addEventListener('click',goCommun);$('supplies').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goCommun()}});
+try{$('txBox').open=localStorage.getItem('tresor-txopen')==='1'}catch{}
+$('txBox').addEventListener('toggle',()=>{try{localStorage.setItem('tresor-txopen',$('txBox').open?'1':'0')}catch{}});
 
 /* ---------- vivres ---------- */
 const V=()=>({water:0,cap:160,rations:0,need:4,skinCap:2,muleNeed:4,fodder:0,...viv});
@@ -600,7 +674,7 @@ const timer=setTimeout(()=>{if(!db)goLocal('La sauvegarde partagée ne répond p
  const sub=(col,set)=>{let t=setTimeout(()=>{$('status').textContent='La connexion est lente…'},10000);
   db.collection(col).onSnapshot(s=>{clearTimeout(t);set(s.docs.map(x=>({...x.data(),id:x.id})));$('status').textContent='Bourse commune, partagée avec le groupe.';render()},
    err=>{clearTimeout(t);$('banner').textContent='Impossible de lire le trésor ('+(err?.message||'erreur')+').Vérifie ta connexion puis recharge la page.';$('banner').classList.remove('hidden')})};
- sub('tx',v=>tx=v);sub('vivres',v=>{viv=v.find(x=>x.id==='stock')||{}});sub('settings',v=>{cap=v.find(x=>x.id==='cap')||{}});sub('items',v=>items=v);sub('members',v=>members=v);
+ sub('tx',v=>tx=v);sub('finds',v=>finds=v);sub('vivres',v=>{viv=v.find(x=>x.id==='stock')||{}});sub('settings',v=>{cap=v.find(x=>x.id==='cap')||{}});sub('items',v=>items=v);sub('members',v=>members=v);
 })();
 }
 </script>
