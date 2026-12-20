@@ -830,7 +830,7 @@ $('remYes').onclick=()=>{$('remind').classList.add('hidden');ls.set('tresor-remi
 $('remNo').onclick=()=>{$('remind').classList.add('hidden');ls.set('tresor-remind',String(Date.now()))};
 setInterval(remindTick,60000);document.addEventListener('visibilitychange',remindTick);
 /* hors ligne : les modifications sont gardées sur le téléphone et envoyées au retour du réseau */
-function netStatus(){if(!db)return;$('status').innerHTML=navigator.onLine?'Bourse commune, partagée avec le groupe.':'<span class="offline">Hors ligne : tes changements sont gardés et partis dès le retour du réseau.</span>'}
+function netStatus(){if(!db)return;$('status').innerHTML=navigator.onLine?'Bourse commune, partagée avec le groupe.':'<span class="offline">Hors ligne : tes changements sont gardés et seront envoyés au retour du réseau.</span>'}
 addEventListener('online',netStatus);addEventListener('offline',netStatus);
 
 /* à l'ouverture, l'appareil retrouve son perso : on arrive directement sur sa fiche */
