@@ -52,6 +52,10 @@ main{padding:0 16px}
 .purse{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
 .coin{display:flex;flex-direction:column;align-items:center;text-align:center}
 .coin svg{width:100%;max-width:84px;height:auto}
+.cpile{position:relative;width:100%;max-width:96px;aspect-ratio:1}.cpile img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.cpile.m-pa img{filter:grayscale(1) brightness(1.3) contrast(1.05) drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.cpile.m-pc img{filter:saturate(1.25) hue-rotate(-14deg) brightness(.85) drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.cbag{position:absolute;right:0;top:4px;background:var(--forest);color:#ffd76a;border:2px solid #ffd76a;border-radius:99px;font-size:13px;font-weight:700;padding:0 7px}
 .coin b{font-size:clamp(18px,5vw,26px);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:4px}
 .coin span{font-size:13px;color:var(--mute)}
 .total{margin:16px 0 0;font-size:18px}
@@ -436,23 +440,11 @@ const zero=()=>Object.fromEntries(COINS.map(c=>[c.k,0]));
 function purse(){const p=zero();for(const t of tx)for(const c of COINS)p[c.k]+=+(t.c?.[c.k]||0);return p}
 const cpOf=p=>COINS.reduce((s,c)=>s+(p[c.k]||0)*c.cp,0);
 const coinStr=c=>COINS.filter(x=>c[x.k]).map(x=>(c[x.k]>0&&'+'||'')+c[x.k].toLocaleString('fr-FR')+' '+x.k).join(' · ');
-const MET={po:['#ffe28a','#f2b237','#cf8420','#86500e','#2a1804'],pa:['#ffffff','#d4d8de','#a6adb6','#6b727c','#1f2329'],pc:['#ffcfa8','#d98a55','#ad5d2e','#713513','#2a1206']};
-function coinSvg(c,n){const k=n>0?Math.min(9,1+Math.floor(Math.log10(n)*2.6)):0;
- if(!k)return `<svg viewBox="0 0 60 90" aria-hidden="true"><ellipse cx="30" cy="74" rx="24" ry="8" fill="none" stroke="#d7e3c8" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/><text x="30" y="78" font-size="9" text-anchor="middle" fill="#d7e3c8" opacity=".8">vide</text></svg>`;
- const [hi,lt,md,dk,ol]=MET[c.k]||MET.po,id='m'+c.k,R=21,r=7.2,T=5.2;
- const defs=`<defs><filter id="${id}t" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1 .7" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .32 0"/><feComposite in2="SourceGraphic" operator="in"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode/></feMerge></filter>
- <linearGradient id="${id}e" x1="0" x2="1"><stop offset="0" stop-color="${dk}"/><stop offset=".3" stop-color="${md}"/><stop offset=".55" stop-color="${lt}"/><stop offset=".8" stop-color="${md}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
- <radialGradient id="${id}f" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${hi}"/><stop offset=".45" stop-color="${lt}"/><stop offset="1" stop-color="${md}"/></radialGradient></defs>`;
- const coin=(cx,y)=>`<path d="M${cx-R} ${y} v${T} a${R} ${r} 0 0 0 ${2*R} 0 v-${T} z" fill="url(#${id}e)" stroke="${ol}" stroke-width="1.1"/>
-  <path d="M${cx-R+5} ${y+r*.55} v${T-1} M${cx-8} ${y+r*.9} v${T-1} M${cx+2} ${y+r} v${T-1} M${cx+11} ${y+r*.85} v${T-1} M${cx+17} ${y+r*.6} v${T-1}" stroke="${dk}" stroke-width=".8" opacity=".7"/>
-  <ellipse cx="${cx}" cy="${y}" rx="${R}" ry="${r}" fill="url(#${id}f)" stroke="${ol}" stroke-width="1.1"/>
-  <ellipse cx="${cx}" cy="${y+.3}" rx="${R-3.2}" ry="${r-1.2}" fill="${md}" fill-opacity=".55" stroke="${dk}" stroke-width=".7"/>
-  <ellipse cx="${cx}" cy="${y-.4}" rx="${R-3.2}" ry="${r-1.2}" fill="none" stroke="${hi}" stroke-opacity=".6" stroke-width=".6"/>
-  <path d="M${cx} ${y-3.6} q1.3 2.6 0 3.6 q-1.3 -1 0 -3.6 M${cx} ${y+3.6} q1.3 -2.6 0 -3.6 q-1.3 1 0 3.6 M${cx-7.5} ${y} q4 -1.2 7.5 0 q-3.5 1.2 -7.5 0 M${cx+7.5} ${y} q-4 -1.2 -7.5 0 q3.5 1.2 7.5 0" fill="${dk}" fill-opacity=".55" stroke="${hi}" stroke-opacity=".35" stroke-width=".4"/>`;
- const J=[0,1.8,-1.3,2.4,-.7,1.2,-2.1,.9,-1.5];
- let g='';for(let q=0;q<k;q++)g+=coin(29+J[q],75-q*(T+.6));
- if(k>=4){g+=`<g transform="rotate(-68 47 64)">${coin(47,64-T/2)}</g>`}
- return `<svg viewBox="0 0 60 90" aria-hidden="true">${defs}<ellipse cx="31" cy="82" rx="26" ry="5" fill="#000" opacity=".3"/><g filter="url(#${id}t)">${g}</g></svg>`}
+/* piles illustrées par Eugé : 8 étapes, 1000 pièces = un sac de 2 L */
+const CSTEP=[1,2,10,50,150,300,600,1000];
+function coinSvg(c,n){if(!(n>0))return `<svg viewBox="0 0 60 90" aria-hidden="true"><ellipse cx="30" cy="74" rx="24" ry="8" fill="none" stroke="#d7e3c8" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/><text x="30" y="78" font-size="9" text-anchor="middle" fill="#d7e3c8" opacity=".8">vide</text></svg>`;
+ let k=0;for(let i=0;i<CSTEP.length;i++)if(n>=CSTEP[i])k=i+1;const bags=Math.floor(n/1000);
+ return `<div class="cpile m-${c.k}"><img src="coins/po-${k}.webp" alt="">${bags>=2?`<span class="cbag">×${bags}</span>`:''}</div>`}
 function when(ts){const d=new Date(ts);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 
 /* ---------- storage ---------- */
