@@ -210,13 +210,14 @@ body:not([data-v=tresor]) .sign h1{font-size:clamp(18px,5.4vw,24px)}
 .picklist{display:flex;justify-content:center;align-items:flex-end;gap:0;margin:0 -8px 18px;min-height:246px}
 .pkc{position:relative;flex:1;min-width:0;max-width:120px;height:236px;padding:0;border:0;background:none;border-radius:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;margin:0 -6px;transition:transform .15s}
 .pkbg{position:absolute;left:6%;right:6%;top:30px;bottom:34px;background:var(--c);opacity:.85;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.pkc.arch .pkbg{border-radius:60px 60px 0 0}.pkc.arch2 .pkbg{border-radius:60px 60px 0 0;top:44px}
+.pkc.arch .pkbg{border-radius:60px 60px 0 0}.pkc.arch2 .pkbg{border-radius:60px 60px 0 0;top:2px}
 .pkc.rect .pkbg{top:12px}.pkc.tri .pkbg{top:0;clip-path:polygon(50% 0,100% 100%,0 100%);left:-6%;right:-6%}
 .pkc.dia .pkbg{top:20px;bottom:60px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);left:-4%;right:-4%}
 .pkimg{position:relative;width:128%;max-width:none;height:170px;object-fit:contain;object-position:bottom;margin-bottom:6px;filter:drop-shadow(0 3px 2px rgba(60,30,10,.3))}
 .pknone{display:flex;align-items:center;justify-content:center;font:400 54px "IM Fell English SC",serif;color:#fff8e6;width:100%}
-.pkic{position:absolute;top:4px;width:28px;height:28px;border-radius:50%;background:#f3e7cc;border:1.5px solid #9a3f24;color:#9a3f24;font-style:normal;font-size:14px;line-height:25px;z-index:2}
-.pkc b{position:relative;font:400 13px/1.1 "IM Fell English SC",serif;color:#5a2e1c;background:#f3e7cc;border:1px solid #b89a6c;padding:3px 4px;max-width:96%;min-height:2.4em;display:flex;align-items:center;justify-content:center;z-index:2}
+.pkic{position:absolute;top:4px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f3e7cc;border:1.5px solid #9a3f24;color:#9a3f24;font-style:normal;font-size:14px;line-height:25px;z-index:2}
+.pkc b{position:relative;font:400 clamp(10px,3.1vw,14px)/1.2 "IM Fell English SC",serif;letter-spacing:-.01em;color:#5a2e1c;background:#f3e7cc;border:1px solid #b89a6c;padding:3px 4px;white-space:nowrap;z-index:2}
+.pkic svg{width:18px;height:18px}
 .pkc.on{transform:translateY(-8px) scale(1.06);z-index:3}.pkc.on b{background:#9a3f24;color:#fff3de;border-color:#9a3f24}.pkc.on .pkbg{opacity:1;box-shadow:inset 0 0 0 3px #fff3de,0 0 0 3px #9a3f24}
 .pkgo{display:block;width:min(320px,100%);margin:0 auto 10px;padding:10px;font:400 24px "IM Fell English SC",serif;color:#9a3f24;background:#f3e7cc;border:2px solid #9a3f24;outline:1px solid #b89a6c;outline-offset:3px;border-radius:4px}
 .pkgo:disabled{opacity:.6;font-size:18px}
@@ -477,9 +478,15 @@ async function del(col,id){if(local){const a={tx,items,finds,members}[col],i=a.f
 function goLocal(msg){local=true;$('banner').textContent=msg;$('banner').classList.remove('hidden');$('status').textContent='Mode essai : rien n\'est sauvegardé.';render()}
 
 /* ---------- render ---------- */
-const PKSH=['arch','rect','tri','dia','arch2'],PKCOL=['#c8694a','#5f7f9e','#7f9a6a','#d1a24a','#5e8e88','#8a6a9e'],PKIC=['✦','❖','🔥','✧','☾','♣'];let pickSel=null;const PKBYNAME={'Ombreline':'#7f9a6a','Theodora':'#5f7f9e','Le pourfandeur':'#5e8e88','Nyx':'#d1a24a','Bagera':'#c8694a'};const BUSTE={'portraits/ombreline.webp':'portraits/ombreline-buste.webp','portraits/pourfandeur.webp':'portraits/pourfandeur-buste.webp'};
+const PKSH=['arch','rect','tri','dia','arch2'],PKCOL=['#c8694a','#5f7f9e','#7f9a6a','#d1a24a','#5e8e88','#8a6a9e'],PKIC=['✦','❖','🔥','✧','☾','♣'];let pickSel=null;const PKSVG={
+ 'Ombreline':'<path d="M12 3l1.6 9.5h-3.2z" /><path d="M8 13.5h8M12 13.5v4M10.5 19.5h3"/>',
+ 'Theodora':'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ 'Le pourfandeur':'<path d="M7 3c6 3 6 15 0 18"/><path d="M7 3v18"/><path d="M4 12h15M16 9.5l3 2.5-3 2.5"/>',
+ 'Nyx':'<path d="M2.5 12c2.6-4.2 6-6.2 9.5-6.2s6.9 2 9.5 6.2c-2.6 4.2-6 6.2-9.5 6.2S5.1 16.2 2.5 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.5v2M12 19.5v2"/>',
+ 'Bagera':'<path d="M5 20L15 8"/><path d="M17 3l.9 2.2L20 6l-2.1.8L17 9l-.9-2.2L14 6l2.1-.8z"/><path d="M19.5 11.5l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/>'};
+const PKBYNAME={'Ombreline':'#7f9a6a','Theodora':'#5f7f9e','Le pourfandeur':'#5e8e88','Nyx':'#d1a24a','Bagera':'#c8694a'};const BUSTE={'portraits/ombreline.webp':'portraits/ombreline-buste.webp','portraits/pourfandeur.webp':'portraits/pourfandeur-buste.webp'};
 function showPick(){if(ls.get('tresor-me')||ls.get('tresor-picked')||!members.length){$('pick').classList.add('hidden');return}
- $('pickList').innerHTML=msort().map((m,i)=>`<button class="pkc ${PKSH[i%PKSH.length]}${pickSel===m.id?' on':''}" data-pick="${esc(m.id)}" style="--c:${PKBYNAME[m.name]||PKCOL[i%PKCOL.length]}" aria-pressed="${pickSel===m.id}"><span class="pkbg"></span>${img(BUSTE[m.img]||m.img,'pkimg')||`<span class="pkimg pknone">${esc((m.name||'?')[0])}</span>`}<i class="pkic">${PKIC[i%PKIC.length]}</i><b>${esc(m.name)}</b></button>`).join('');
+ $('pickList').innerHTML=msort().map((m,i)=>`<button class="pkc ${PKSH[i%PKSH.length]}${pickSel===m.id?' on':''}" data-pick="${esc(m.id)}" style="--c:${PKBYNAME[m.name]||PKCOL[i%PKCOL.length]}" aria-pressed="${pickSel===m.id}"><span class="pkbg"></span>${img(BUSTE[m.img]||m.img,'pkimg')||`<span class="pkimg pknone">${esc((m.name||'?')[0])}</span>`}<i class="pkic">${PKSVG[m.name]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PKSVG[m.name]}</svg>`:PKIC[i%PKIC.length]}</i><b>${esc(m.name)}</b></button>`).join('');
  $('pick').classList.remove('hidden')}
 function render(){
  try{showPick()}catch{}
