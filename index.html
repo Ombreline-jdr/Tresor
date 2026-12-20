@@ -304,6 +304,10 @@ body[data-v=tresor] header{padding-bottom:12px}
 header .sub{margin:4px 0 0;font-size:14px}
 .supplies{margin-top:10px}
 .carr{padding:6px 10px}.carr img{width:42px;height:42px}.carr .cat b{font-size:22px}
+
+.ratimg{width:100%;max-width:150px;aspect-ratio:300/210;object-fit:contain;display:block}
+.rsup{flex-direction:column;justify-content:center;gap:2px;text-align:center}.rsup .ratimg{width:100%;max-width:110px;max-height:64px}.rtx{display:flex;align-items:baseline;gap:6px;justify-content:center}.rtx .note{font-size:13px}.rbx{display:flex;align-items:center;gap:10px}.rbx .ratimg{width:130px;flex:none}
+@media(max-height:780px){body[data-v=tresor] header{padding-top:10px}.purse{padding:2px 6px!important}.cpile{max-width:60px}.sup{padding:6px 10px}.acts button{min-height:40px}.meal{margin-top:6px}}
 </style>
 </head>
 <body data-v="tresor">
@@ -534,7 +538,7 @@ function render(){
  $('finds').innerHTML=[...fs2.filter(hasPic),...fs2.filter(f=>!hasPic(f))].map(f=>hasPic(f)?`<button class="find" data-find="${esc(f.id)}"><span class="fban">${esc(f.name)}</span><img src="${f.pic}" alt=""><span class="fmeta">${esc([f.where,f.who].filter(Boolean).join(' · ')||'Trouvaille')}</span></button>`:`<button class="findl" data-find="${esc(f.id)}"><b>${esc(f.name)}</b><span>${esc([f.where,f.who].filter(Boolean).join(' · '))}</span></button>`).join('')||'<p class="empty">Rien pour l\'instant. Ajoutez les cartes, lettres, clés ou bizarreries ramassées en route.</p>';
  try{const v=V();$('mealInfo').textContent=`Chacun : ${r1v(v.ratNeed??0.5)} ration + ${r1v(v.need)} L · Tu : 1 fourrage + ${r1v(v.muleNeed)} L`}catch{}
  try{renderCartArrows()}catch{}
- try{const v=V(),pc=Math.max(0,Math.min(1,v.water/v.cap));$('supplies').innerHTML=`<div class="sup">${barrelSvg(pc)}<div><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L<div class="bar"><i style="width:${pc*100}%"></i></div><span class="note">Tonneau</span></div></div><div class="sup"><div style="flex:1"><b>${r1v(v.rations)}</b> rations${rIcons(v.rations,12)}<span class="note">Rations communes</span></div></div>`}catch{}
+ try{const v=V(),pc=Math.max(0,Math.min(1,v.water/v.cap));$('supplies').innerHTML=`<div class="sup">${barrelSvg(pc)}<div><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L<div class="bar"><i style="width:${pc*100}%"></i></div><span class="note">Tonneau</span></div></div><div class="sup rsup">${ratImg(v.rations)}<div class="rtx"><b>${r1v(v.rations)}</b><span class="note">rations communes</span></div></div>`}catch{}
   $('allTx').innerHTML=sorted.map(txRow).join('')||'<p class="empty">Aucun mouvement pour l\'instant.</p>';
   const hl=['Tous',...CARRIERS,...[...members].sort((a,b)=>a.at-b.at).map(m=>m.name),...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[])];if(!hl.includes(hold))hold='Tous';
  const wt0=wtAll();$('holdSel').innerHTML=hl.map(h=>`<option value="${esc(h)}" ${h===hold?'selected':''}>${esc(h==='Tous'?'Partout':lbl(h))}${h!=='Tous'&&wt0[h]?' ('+r1(wt0[h])+' kg)':''}</option>`).join('');
@@ -739,7 +743,7 @@ function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.fl
  return `<div class="recap-hero"><div class="big"><b>${a?fl(a.d):'–'}</b> jour${a&&a.d>1?'s':''} d'autonomie</div><div class="note">${a?`Eau (tonneau + outres) ${fl(a.dw)} j · rations (communes + perso) ${fl(a.dr)} j · fourrage ${v.fodder} j`:'Ajoute les personnages dans l\'onglet Groupe.'}</div></div>
  <div class="viv">
  <div class="barrel-box">${barrelSvg(Math.max(0,Math.min(1,v.water/v.cap)))}<div><div class="big"><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L</div><div class="note">Tonneau (charrette)</div></div></div>
- <div class="ration-box"><div class="big"><b>${r1v(v.rations)}</b> rations communes</div>${rIcons(v.rations,30)}</div>
+ <div class="ration-box rbx">${ratImg(v.rations)}<div class="big"><b>${r1v(v.rations)}</b> rations communes</div></div>
  </div>
  <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Outre</th><th>Rations perso</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
  ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${img(m.face,'av sm')}${esc(m.name)}</button></td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
@@ -750,7 +754,7 @@ function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.fl
  <p class="note">Chacun boit ${r1v(v.need)} L (tonneau d'abord, puis son outre) et mange ${r1v(v.ratNeed??0.5)} ration (rations communes d'abord, puis les siennes). Tu boit ${r1v(v.muleNeed)} L au tonneau et mange 1 fourrage.</p></div>`}
 function panelCommun(v){return `<div class="viv">
  <div class="barrel-box">${barrelSvg(Math.max(0,Math.min(1,v.water/v.cap)))}<div><div class="note">Tonneau d'eau (L)</div>${ctr('v:water',v.water,1,[[-1,'−1 L'],[-10,'−10 L'],[10,'+10 L']],'/ '+r1v(v.cap)+' L')}<div class="btn-row"><button class="pri" data-w="full">Remplir</button></div></div></div>
- <div class="ration-box"><div class="note">Rations communes</div>${rIcons(v.rations,30)}${ctr('v:rations',v.rations,0.5,[[-0.5,'−½'],[-1,'−1'],[1,'+1'],[10,'+10']])}</div>
+ <div class="ration-box"><div class="note">Rations communes</div>${ratImg(v.rations)}${ctr('v:rations',v.rations,0.5,[[-0.5,'−½'],[-1,'−1'],[1,'+1'],[10,'+10']])}</div>
  </div>
  <details><summary>Réglages des vivres</summary>
  <div class="g2">
@@ -760,6 +764,8 @@ function panelCommun(v){return `<div class="viv">
  <div><label for="vs-ratNeed">Rations par perso et par jour</label><input id="vs-ratNeed" data-vset="ratNeed" type="number" min="0" step="0.5" inputmode="decimal" value="${v.ratNeed}"></div>
  <div><label for="vs-muleNeed">Eau de Tu par jour (L)</label><input id="vs-muleNeed" data-vset="muleNeed" type="number" min="0" step="0.5" inputmode="decimal" value="${v.muleNeed}"></div>
  </div></details>`}
+/* rations communes : dessin en 5 étapes (≈20, 10, 5, 3, miettes) */
+function ratImg(n){n=+n||0;const k=n>=15?1:n>=8?2:n>=4?3:n>=1?4:5;return `<img class="ratimg" src="coins/rations-${k}.webp" alt="">`}
 function haySvg(n){n=+n||0;const k=n<=0?5:n<1?4:n<3?3:n<6?2:1;return `<img class="hay" src="coins/foin-${k}.webp" alt="">`}
 function panelMule(v){const inCart=items.filter(i=>(i.holder||COMMON)==='Chariot'),onMule=items.filter(i=>i.holder==='Mule');
  const li=a=>a.length?a.map(i=>`${esc(i.name)} ×${esc(i.qty)}`).join(', '):'rien pour l\'instant';
