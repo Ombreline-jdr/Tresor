@@ -487,6 +487,7 @@ const COINS=[
  {k:'pa',n:'Argent',cp:10,f:'#c9ced6',s:'#7c838f'},
  {k:'pc',n:'Cuivre',cp:1,f:'#d9814a',s:'#8a4a22'}];
 const CATS=['Équipement','Consommable','Magique','Trésor','Monture & véhicule','Autre'];
+const tint=(h,n)=>PKBYNAME[n]?h.replace('<img ','<img style="background:'+PKBYNAME[n]+'" '):h;
 const img=(u,c)=>/^portraits\/[a-z0-9-]+\.(webp|png|jpg)$/.test(u||'')?`<img class="${c}" src="${u}" alt="" loading="lazy">`:'';
 const lbl=h=>h==='Mule'?'Tu (mule)':h==='Chariot'?'Charrette':h;
 const COMMON='Chariot',CARRIERS=['Chariot','Mule'],LEGACY='Coffre commun';
@@ -553,7 +554,7 @@ function render(){
  const grpH=h=>{const g=its.filter(i=>(i.holder||COMMON)===h),k=g.reduce((s,i)=>s+(+i.w||0)*(+i.qty||0),0);return `<div class="grp">${esc(lbl(h))}<span>${g.length} objet${g.length>1?'s':''}${k?' · '+r1(k)+' kg':''}</span></div>`};
  $('items').innerHTML=(hold==='Tous'?hl.filter(h=>h!=='Tous'&&its.some(i=>(i.holder||COMMON)===h)).map(h=>grpH(h)+its.filter(i=>(i.holder||COMMON)===h).map(iRow).join('')).join(''):(its.length?grpH(hold):'')+its.map(iRow).join(''))||'<p class="empty">Aucun objet commun. Ajoutez la corde, les torches, les potions…</p>';
  const ms=[...members].sort((a,b)=>a.at-b.at);
- $('members').innerHTML=ms.map(m=>`<div class="row">${img(m.face,'av')}<div class="main t">${esc(m.name)}</div><button class="ghost" data-rmem="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">Retirer</button></div>`).join('')||'<p class="empty">Ajoutez les personnages du groupe.</p>';
+ $('members').innerHTML=ms.map(m=>`<div class="row">${tint(img(m.face,'av'),m.name)}<div class="main t">${esc(m.name)}</div><button class="ghost" data-rmem="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">Retirer</button></div>`).join('')||'<p class="empty">Ajoutez les personnages du groupe.</p>';
  const me=ls.get('tresor-me')||'';
  const opts=(sel,extra)=>[extra,...ms.map(m=>m.name)].filter(x=>x!==undefined).map(n=>`<option ${n===sel?'selected':''} value="${esc(n)}">${esc(n||'—')}</option>`).join('');
  $('me').innerHTML=opts(me,'');
@@ -756,7 +757,7 @@ function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.fl
  <div class="ration-box rbx">${ratImg(v.rations)}<div class="big"><b>${r1v(v.rations)}</b> rations communes</div></div>
  </div>
  <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Bourse</th><th>Outre</th><th>Rations perso</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
- ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${img(m.face,'av sm')}${esc(m.name)}</button></td><td style="white-space:nowrap">${esc(purseStr(m.purse))}</td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
+ ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${tint(img(m.face,'av sm'),m.name)}${esc(m.name)}</button></td><td style="white-space:nowrap">${esc(purseStr(m.purse))}</td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
  <tr><td><button class="lnk" data-vt="mule">${img('portraits/tu-visage.webp','av sm')}Tu</button></td><td></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
  </tbody></table></div>
  <div class="btn-row"><button data-w="full">Remplir le tonneau</button><button id="fillAll">Remplir toutes les outres</button></div>
@@ -793,7 +794,7 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  const num=(key,val,step)=>`<input class="bignum" data-set="${esc(key)}" type="number" min="0" step="${step}" inputmode="decimal" value="${rnd(+val||0)}" aria-label="Quantité">`;
  const b2=(key,x,y)=>`<div class="btns2"><button data-k="${esc(key)}" data-d="${x[0]}">${x[1]}</button>${y}</div>`;
  const kS='m:'+m.id+':skin',kR='m:'+m.id+':rat';
- return `<div class="pid">${m.img?`<button class="zoomable" data-zoom="${esc(m.img)}" aria-label="Voir le portrait de ${esc(m.name)} en grand">${img(m.face||m.img,'pface')}</button>`:img(m.face,'pface')}<div><h3 class="pname">${esc(m.name)}</h3><div class="pills"><span class="pill${rat<1?' warn':''}">${rat<1?'Plus de ration':'≈ '+Math.floor(rat)+' jour'+(rat>=2?'s':'')+' de rations'}</span>${wp}</div></div></div>
+ return `<div class="pid">${m.img?`<button class="zoomable" data-zoom="${esc(m.img)}" aria-label="Voir le portrait de ${esc(m.name)} en grand">${tint(img(m.face||m.img,'pface'),m.name)}</button>`:tint(img(m.face,'pface'),m.name)}<div><h3 class="pname">${esc(m.name)}</h3><div class="pills"><span class="pill${rat<1?' warn':''}">${rat<1?'Plus de ration':'≈ '+Math.floor(rat)+' jour'+(rat>=2?'s':'')+' de rations'}</span>${wp}</div></div></div>
  <div class="tiles">
  <div class="tile"><div class="th">Eau<span>/ ${r1v(v.skinCap)} L</span></div><div class="trow">${skinSvg(esc(m.id),Math.max(0,Math.min(1,l/v.skinCap)))}${num(kS,l,0.5)}<small>L</small></div>${b2(kS,[-0.5,'Boire ½'],`<button class="pri" data-fill="${esc(m.id)}">Remplir</button>`)}</div>
  <div class="tile"><div class="th">Rations<span>perso</span></div><div class="trow col">${num(kR,rat,0.5)}${rIcons(rat,8)}</div>${b2(kR,[-0.5,'Manger ½'],`<button data-take="${esc(m.id)}">+1 commun</button>`)}</div>
