@@ -251,6 +251,8 @@ body:not([data-v=tresor]) .sign h1{font-size:clamp(18px,5.4vw,24px)}
 .ate:empty{display:none}.ate label{display:flex;align-items:center;gap:10px;margin:0;flex:1;font-weight:700;cursor:pointer}.ate input{width:26px;height:26px;min-height:0;accent-color:var(--forest2)}.ate .note{font-weight:400}
 .remind{position:fixed;left:12px;right:12px;bottom:104px;z-index:55;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;background:var(--card);border:2px solid var(--forest2);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.35)}.remind div{display:flex;gap:8px}
 .offline{color:#f6dcc8}
+.carr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 3px 0 rgba(120,90,40,.15)}
+.carr img{width:52px;height:52px;object-fit:contain}.carr .cat{flex:1;display:flex;flex-direction:column;line-height:1.1}.carr .cat b{font:700 26px 'Alegreya Sans';color:var(--gold2)}.carr .cab{display:flex;gap:6px}.carr .cab button{min-height:40px;padding:4px 10px}
 .txbox{margin-top:18px;padding:0;background:none;border:0;box-shadow:none}
 .txbox summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px}
 .txbox summary::-webkit-details-marker{display:none}
@@ -291,6 +293,17 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 .zoom img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
 .zoom button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;border-radius:50%;background:var(--card)}
 .quiver{width:84px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.3))}
+
+/* page Trésor tenant sur un écran (demande d'Eugé) */
+body[data-v=tresor] header{padding-bottom:12px}
+.purse{margin-top:8px!important;padding:6px 6px!important}
+.cpile{max-width:74px}.coin svg{max-width:60px}
+.coin b{font-size:clamp(16px,4.6vw,21px);margin-top:0}.coin span{font-size:12px;line-height:1.1}
+.cbar{margin-top:3px;height:4px}
+.total{margin:6px 0 0;font-size:15px}.total b{font-size:20px}
+header .sub{margin:4px 0 0;font-size:14px}
+.supplies{margin-top:10px}
+.carr{padding:6px 10px}.carr img{width:42px;height:42px}.carr .cat b{font-size:22px}
 </style>
 </head>
 <body data-v="tresor">
@@ -311,7 +324,7 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 <button id="bSplit">Partager</button>
 </div>
 <div id="supplies" class="supplies" role="button" tabindex="0" aria-label="Voir les vivres communs"></div>
-<div id="ate" class="ate"></div>
+<div id="cartArrows" class="carr"></div>
 <div class="meal"><button class="pri" id="meal">🌙 Fin de journée</button><span class="note" id="mealInfo"></span></div>
 <p id="mealMsg" class="share hidden" role="status"></p>
 </section>
@@ -520,7 +533,7 @@ function render(){
  const hasPic=f=>/^data:image\/jpeg;base64,/.test(f.pic||'');const fs2=[...finds].sort((a,b)=>b.at-a.at);
  $('finds').innerHTML=[...fs2.filter(hasPic),...fs2.filter(f=>!hasPic(f))].map(f=>hasPic(f)?`<button class="find" data-find="${esc(f.id)}"><span class="fban">${esc(f.name)}</span><img src="${f.pic}" alt=""><span class="fmeta">${esc([f.where,f.who].filter(Boolean).join(' · ')||'Trouvaille')}</span></button>`:`<button class="findl" data-find="${esc(f.id)}"><b>${esc(f.name)}</b><span>${esc([f.where,f.who].filter(Boolean).join(' · '))}</span></button>`).join('')||'<p class="empty">Rien pour l\'instant. Ajoutez les cartes, lettres, clés ou bizarreries ramassées en route.</p>';
  try{const v=V();$('mealInfo').textContent=`Chacun : ${r1v(v.ratNeed??0.5)} ration + ${r1v(v.need)} L · Tu : 1 fourrage + ${r1v(v.muleNeed)} L`}catch{}
- try{renderAte()}catch{}
+ try{renderCartArrows()}catch{}
  try{const v=V(),pc=Math.max(0,Math.min(1,v.water/v.cap));$('supplies').innerHTML=`<div class="sup">${barrelSvg(pc)}<div><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L<div class="bar"><i style="width:${pc*100}%"></i></div><span class="note">Tonneau</span></div></div><div class="sup"><div style="flex:1"><b>${r1v(v.rations)}</b> rations${rIcons(v.rations,12)}<span class="note">Rations communes</span></div></div>`}catch{}
   $('allTx').innerHTML=sorted.map(txRow).join('')||'<p class="empty">Aucun mouvement pour l\'instant.</p>';
   const hl=['Tous',...CARRIERS,...[...members].sort((a,b)=>a.at-b.at).map(m=>m.name),...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[])];if(!hl.includes(hold))hold='Tous';
@@ -823,7 +836,12 @@ const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-dig
 function ateBox(m){const t=+m.ate||0,ok=t&&sameDay(t,Date.now());
  return `<div class="ate"><label><input type="checkbox" data-ate="${esc(m.id)}" ${ok?'checked':''}> Rations prises aujourd'hui <span class="note">${ok?'(à '+hm(t)+')':'(pas encore)'}</span></label></div>`}
 function meM(){const n=ls.get('tresor-me');return n&&members.find(m=>m.name===n)}
-function renderAte(){const m=meM();$('ate').outerHTML=m?ateBox(m).replace('class="ate"','id="ate" class="ate"'):'<div id="ate" class="ate"></div>'}
+function renderCartArrows(){const n=cartArrows().reduce((t,i)=>t+(+i.qty||0),0);
+ $('cartArrows').innerHTML=`<img src="portraits/carquois.webp" alt=""><div class="cat"><b>${n}</b> flèche${n>1?'s':''}<span class="note">dans la charrette</span></div><div class="cab"><button data-ca="-1" aria-label="Une flèche de moins">−1</button><button data-ca="1">+1</button><button data-ca="5">+5</button><button data-ca="10">+10</button></div>`}
+async function addCartArrows(d){const its=cartArrows();let it=its[0]||items.find(i=>(i.holder||COMMON)==='Chariot'&&/fl[eè]ch/i.test(i.name||''));
+ if(!it){if(d<=0)return;return save('items',uid(),{name:'Flèches',qty:d,val:0,w:0.05,cat:'Consommable',holder:'Chariot',note:'',at:Date.now()})}
+ const {id,...rest}=it;return save('items',id,{...rest,qty:Math.max(0,(+it.qty||0)+d)})}
+$('cartArrows').addEventListener('click',e=>{const b=e.target.closest('[data-ca]');if(b)addCartArrows(+b.dataset.ca).catch(()=>{})});
 async function setAte(id,on){const m=members.find(x=>x.id===id);if(m)try{await saveM(m,{ate:on?Date.now():0})}catch{}}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-ate]');if(c)setAte(c.dataset.ate,c.checked)});
 const RM=30*60*1000;
