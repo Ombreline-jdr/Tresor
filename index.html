@@ -607,7 +607,7 @@ $('dFind').addEventListener('close',()=>{$('fdDel').textContent='Supprimer';dele
 /* summary card & movements fold */
 const goCommun=()=>{vtab='commun';try{localStorage.setItem('tresor-vtab','commun')}catch{}document.querySelector('nav button[data-v="vivres"]').click();renderViv()};
 let mealUndo=null;
-/* un repas = besoins d'une journée : eau (need) + rations (ratNeed) par perso, eau + 1 fourrage pour Tu. src 'barrel' : tonneau d'abord, 'skin' : outres d'abord */
+/* un repas = besoins d'une journée : eau (need) + rations (ratNeed) par perso, eau + 1 fourrage pour Tu. Toujours tonneau avant outres, rations communes avant rations perso (choix d'Eugé) */
 async function groupMeal(src){if(!members.length)return '';const v=V(),rn=v.ratNeed??0.5,thirsty=[],hungry=[];
  mealUndo={viv:{...V()},ms:members.map(m=>({id:m.id,skin:+m.skin||0,rat:+m.rat||0}))};
  for(const m of members){let need=v.need,sk=+m.skin||0;
@@ -615,7 +615,7 @@ async function groupMeal(src){if(!members.length)return '';const v=V(),rn=v.ratN
   if(src==='skin'){take('skin');take('barrel')}else{take('barrel');take('skin')}
   if(need>0.01)thirsty.push(m.name);
   const f={};if(sk!==(+m.skin||0))f.skin=rnd(sk);
-  let r=rn,mr=+m.rat||0;const fromMe=Math.min(mr,r);if(fromMe>0){f.rat=rnd(mr-fromMe);r-=fromMe}const fromC=Math.min(v.rations,r);v.rations-=fromC;r-=fromC;if(r>0.01)hungry.push(m.name);
+  let r=rn,mr=+m.rat||0;const fromC=Math.min(v.rations,r);v.rations-=fromC;r-=fromC;const fromMe=Math.min(mr,r);if(fromMe>0){f.rat=rnd(mr-fromMe);r-=fromMe}if(r>0.01)hungry.push(m.name);
   if(Object.keys(f).length)try{await saveM(m,f)}catch{}}
  let mule='';if(v.muleNeed){if(v.water>=v.muleNeed)v.water-=v.muleNeed;else{v.water=0;mule='Tu a soif. '}}
  if(v.fodder>=1)v.fodder--;else{v.fodder=0;mule+='Tu n\'a plus de fourrage.'}
@@ -751,7 +751,7 @@ $('v-vivres').addEventListener('click',async e=>{const b=e.target.closest('butto
  if(b.dataset.rmc){const [mid,cid]=b.dataset.rmc.split(':'),m=members.find(x=>x.id===mid);if(m)try{await saveM(m,{cons:(m.cons||[]).filter(c=>c.id!==cid)})}catch{}return}
  if(b.dataset.goitems){hold=b.dataset.goitems;document.querySelector('nav button[data-v="materiel"]').click();render();return}
  if(b.id==='fillAll'){for(const m of members){const take=Math.min(v.skinCap-(+m.skin||0),v.water);if(take>0){v.water-=take;try{await saveM(m,{skin:rnd((+m.skin||0)+take)})}catch{}}}return saveViv(v)}
- if(b.id==='endDay'){const r=await groupMeal('skin');if(r){$('dayMsg').textContent='Une journée de plus sur la route. '+r;$('dayMsg').classList.remove('hidden')}}});
+ if(b.id==='endDay'){const r=await groupMeal('barrel');if(r){$('dayMsg').textContent='Une journée de plus sur la route. '+r;$('dayMsg').classList.remove('hidden')}}});
 $('v-vivres').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.set){setK(t.dataset.set,+t.value||0).catch(()=>{});t.blur();return}
  if(t.dataset.vset){const v=V(),k=t.dataset.vset;v[k]=Math.max(k==='cap'?1:0,+t.value||0);if(k==='cap')v.water=Math.min(v.water,v.cap);saveViv(v);t.blur()}});
