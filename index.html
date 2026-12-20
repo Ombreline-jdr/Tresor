@@ -20,11 +20,11 @@ const G='3q2nuedvo1mmcetdnawpu0';
 if(!CONFIG){window._fbResolve(null)}else{try{
  const A=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js');
  const F=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js');
- const fs=F.getFirestore(A.initializeApp(CONFIG));
+ const app=A.initializeApp(CONFIG);let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){console.warn(e);fs=F.getFirestore(app)}
  const base='groupes/'+G+'/';
  window._fbResolve({
   collection:c=>({onSnapshot:(ok,err)=>F.onSnapshot(F.collection(fs,base+c),ok,err)}),
-  doc:p=>({set:o=>F.setDoc(F.doc(fs,base+p),o),delete:()=>F.deleteDoc(F.doc(fs,base+p))})
+  doc:p=>({set:o=>{F.setDoc(F.doc(fs,base+p),o).catch(console.error);return Promise.resolve()},delete:()=>{F.deleteDoc(F.doc(fs,base+p)).catch(console.error);return Promise.resolve()}})
  })}catch(e){console.error(e);window._fbResolve(null)}}
 </script>
 <style>
@@ -238,6 +238,19 @@ body:not([data-v=tresor]) .sign h1{font-size:clamp(18px,5.4vw,24px)}
 .find .fnopic{display:grid;place-items:center;margin:0 8px;aspect-ratio:1;border-radius:8px;background:radial-gradient(circle,#fff8e6,#e8d4a8);font-size:40px;color:#b08a4a}
 .find .fmeta{font-size:13px;color:var(--mute);margin:6px 8px 0}
 .fprev{width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:8px;background:var(--bg2)}
+.where{display:flex;align-items:center;gap:10px;margin:0 0 12px}.where label{margin:0;font-weight:700}.where select{flex:1}
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.quick button{min-height:36px;padding:4px 12px;border-radius:99px}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 6px;font:400 19px "IM Fell English SC",serif;color:var(--gold2)}.grp span{font:14px "Alegreya Sans",sans-serif;color:var(--mute)}
+.findl{grid-column:1/-1;display:flex;align-items:center;gap:10px;text-align:left;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.findl b{font:400 17px "IM Fell English SC",serif;color:#4a3015}.findl span{margin-left:auto;font-size:13px;color:var(--mute);text-align:right}
+.vt{gap:4px}.vt .chip{padding:3px 7px;font-size:13px}.vt .chip.ico{padding:0;border:0;background:none;min-width:0;min-height:40px;justify-content:center}.vt .chip.ico .av.xs.brlic{object-fit:contain;padding:3px;background:#fbf4e1}.vt .chip.ico .av.xs{width:36px;height:36px;margin:0;border-width:2px}.vt .chip.ico[aria-pressed=true]{background:none}
+.vt .chip.ico .ini{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 16px "IM Fell English SC",serif}
+.vt .chip.ico[aria-pressed=true]{box-shadow:0 0 0 3px var(--gold)}
+.reglages{margin-top:24px;padding:4px 14px 12px}.reglages summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}.reglages h3{margin:14px 0 6px}
+.ate{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--card);border:2px solid var(--line);border-radius:18px}
+.ate:empty{display:none}.ate label{display:flex;align-items:center;gap:10px;margin:0;flex:1;font-weight:700;cursor:pointer}.ate input{width:26px;height:26px;min-height:0;accent-color:var(--forest2)}.ate .note{font-weight:400}
+.remind{position:fixed;left:12px;right:12px;bottom:104px;z-index:55;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;background:var(--card);border:2px solid var(--forest2);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.35)}.remind div{display:flex;gap:8px}
+.offline{color:#f6dcc8}
 .txbox{margin-top:18px;padding:0;background:none;border:0;box-shadow:none}
 .txbox summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px}
 .txbox summary::-webkit-details-marker{display:none}
@@ -298,22 +311,15 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 <button id="bSplit">Partager</button>
 </div>
 <div id="supplies" class="supplies" role="button" tabindex="0" aria-label="Voir les vivres communs"></div>
-<div class="meal"><button class="pri" id="meal">🍲 Repas du groupe</button><span class="note" id="mealInfo"></span></div>
+<div id="ate" class="ate"></div>
+<div class="meal"><button class="pri" id="meal">🌙 Fin de journée</button><span class="note" id="mealInfo"></span></div>
 <p id="mealMsg" class="share hidden" role="status"></p>
-<details id="findBox" class="txbox" open><summary><span class="sumh">Trouvailles</span><span class="note" id="findCount"></span></summary>
-<div id="finds" class="finds" style="margin-top:10px"></div>
-<div class="btns"><button class="pri" id="bFind">Ajouter une trouvaille</button></div>
-</details>
-<details id="txBox" class="txbox"><summary><span class="sumh">Derniers mouvements</span><span class="note" id="txCount"></span></summary>
-<div id="lastTx" class="list"></div>
-</details>
 </section>
 
 <section id="v-materiel" class="hidden">
 <h2>Matériel commun</h2>
 <div id="load" class="list" style="margin-bottom:14px"></div>
-<div id="holders" class="chips"></div>
-<div id="cats" class="chips"></div>
+<div class="where"><label for="holdSel">Où ?</label><select id="holdSel"></select></div>
 <div id="items" class="list"></div>
 <div class="btns"><button class="pri" id="bItem">Nouvel objet</button></div>
 </section>
@@ -327,7 +333,13 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 
 <section id="v-journal" class="hidden">
 <h2>Journal</h2>
+<details id="findBox" class="txbox"><summary><span class="sumh">Trouvailles</span><span class="note" id="findCount"></span></summary>
+<div id="finds" class="finds" style="margin-top:10px"></div>
+<div class="btns"><button class="pri" id="bFind">Ajouter une trouvaille</button></div>
+</details>
+<details id="txBox" class="txbox"><summary><span class="sumh">Mouvements d'argent</span><span class="note" id="txCount"></span></summary>
 <div id="allTx" class="list"></div>
+</details>
 </section>
 
 <section id="v-groupe" class="hidden">
@@ -341,17 +353,20 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 <label for="me">Sur cet appareil, je joue</label>
 <select id="me"></select>
 <button class="ghost" id="meReset" style="margin-top:8px">Choisir mon perso sur l'écran d'accueil</button>
-<h2>Tu la mule et la charrette</h2>
+<details class="reglages"><summary>Réglages</summary>
+<h3>Tu la mule et la charrette</h3>
 <p class="note">Règles du Manuel : Tu porte 210 kg. Comme elle tire la charrette, elle déplace jusqu'à 5 fois plus, charrette comprise : 5 × 210 = 1 050 kg, moins les 100 kg de la charrette, soit <b>950 kg de chargement</b> en tout. Ce qui est sur son dos compte dans ce même total. L'eau du tonneau (1 kg par litre), le fourrage (5 kg par jour) et les rations communes (1 kg) comptent dans la charrette.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <div style="grid-column:1/-1"><label for="capChariot">Chargement maximal de Tu & la charrette (kg)</label><input id="capChariot" type="number" min="0" inputmode="numeric"></div>
 <div class="hidden"><label for="capMule">Tu la mule (kg)</label><input id="capMule" type="number" min="0" inputmode="numeric"></div>
 </div>
-<h2>Taux de change</h2>
+<h3>Taux de change</h3>
 <p class="note">1 po = 10 pa = 100 pc. Quand une dépense manque de petite monnaie, l'appli casse automatiquement une pièce plus grosse.</p>
+</details>
 </section>
 </main>
 
+<div id="remind" class="remind hidden" role="alertdialog" aria-labelledby="remT"><b id="remT">Vous vous êtes ravitaillés ?</b><div><button class="pri" id="remYes">Oui</button><button id="remNo">Non</button></div></div>
 <div id="zoom" class="zoom hidden" role="dialog" aria-label="Portrait en grand"><img alt=""><button aria-label="Fermer">✕</button></div>
 <div id="pick" class="pick hidden" role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="pickbox">
 <div class="pkorn">✦</div><small>Bienvenue dans</small><h2 id="pickT">le Tricompte des Aventuriers</h2><div class="pkline"><span>Qui es-tu ? Touche ton personnage</span></div>
@@ -370,6 +385,7 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 <h2 id="dcTitle">Ajouter au trésor</h2>
 <p class="note" id="dcNote"></p>
 <div class="cg" id="cgIn"></div>
+<div class="quick" id="quick"><span class="note">Ajout rapide :</span><button type="button" data-qa="1">+1 po</button><button type="button" data-qa="5">+5 po</button><button type="button" data-qa="10">+10 po</button></div>
 <label for="cLabel">Pour quoi ?</label>
 <input id="cLabel" placeholder="Ex. récompense du bourgmestre" autocomplete="off">
 <label for="cWho">Qui ?</label>
@@ -437,7 +453,7 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 </form></dialog>
 
 <dialog id="dConfirm"><form method="dialog">
-<h2>Annuler ce mouvement ?</h2>
+<h2 id="cfH">Annuler ce mouvement ?</h2>
 <p id="cfTxt" class="note"></p>
 <div class="btns"><button type="button" class="ghost" data-close>Non</button><button type="button" class="dang" id="cfOk">Oui, l'annuler</button></div>
 </form></dialog>
@@ -489,6 +505,7 @@ const PKBYNAME={'Ombreline':'#7f9a6a','Theodora':'#5f7f9e','Le pourfandeur':'#5e
 function showPick(){if(ls.get('tresor-me')||ls.get('tresor-picked')||!members.length){$('pick').classList.add('hidden');return}
  $('pickList').innerHTML=msort().map((m,i)=>`<button class="pkc ${PKSH[i%PKSH.length]}${pickSel===m.id?' on':''}" data-pick="${esc(m.id)}" style="--c:${PKBYNAME[m.name]||PKCOL[i%PKCOL.length]}" aria-pressed="${pickSel===m.id}"><span class="pkbg"></span>${img(BUSTE[m.img]||m.img,'pkimg')||`<span class="pkimg pknone">${esc((m.name||'?')[0])}</span>`}<i class="pkic">${PKSVG[m.name]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PKSVG[m.name]}</svg>`:PKIC[i%PKIC.length]}</i><b class="sr">${esc(m.name)}</b></button>`).join('');
  $('pick').classList.remove('hidden')}
+const r1=x=>(Math.round(x*10)/10).toLocaleString('fr-FR');
 function render(){
  try{showPick()}catch{}
  const p=purse();
@@ -497,21 +514,22 @@ function render(){
  const iv=items.reduce((s,i)=>s+(+i.val||0)*(+i.qty||0),0);
  $('totItems').textContent=iv?`+ ${(Math.round(iv*100)/100).toLocaleString('fr-FR')} po en objets`:'';
  const sorted=[...tx].sort((a,b)=>b.at-a.at);
- const txRow=t=>{const v=cpOf(t.c||{});return `<div class="row"><div class="main" data-etx="${esc(t.id)}" style="cursor:pointer"><div class="t">${esc(t.label||(v>=0?'Ajout':'Dépense'))}</div><div class="m">${esc(coinStr(t.c||{}))}${t.who?' · '+esc(t.who):''} · ${when(t.at)}</div></div><b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${fmtCp(Math.abs(v))}</b><button class="ghost" data-undo="${esc(t.id)}" aria-label="Annuler ce mouvement">✕</button></div>`};
+ const txRow=t=>{const v=cpOf(t.c||{});return `<div class="row"><div class="main" data-etx="${esc(t.id)}" style="cursor:pointer"><div class="t">${esc(t.label||(v>=0?'Ajout':'Dépense'))}</div><div class="m"><b>${t.who?esc(t.who):'Qui ?'}</b> · ${when(t.at)}</div></div><b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${fmtCp(Math.abs(v))}</b><button class="ghost" data-undo="${esc(t.id)}" aria-label="Annuler ce mouvement">✕</button></div>`};
  $('findCount').textContent=finds.length?`${finds.length} trouvaille${finds.length>1?'s':''}`:'';
  $('txCount').textContent=tx.length?`${tx.length} mouvement${tx.length>1?'s':''}`:'';
- $('finds').innerHTML=[...finds].sort((a,b)=>b.at-a.at).map(f=>`<button class="find" data-find="${esc(f.id)}"><span class="fban">${esc(f.name)}</span>${/^data:image\/jpeg;base64,/.test(f.pic||'')?`<img src="${f.pic}" alt="">`:'<span class="fnopic" aria-hidden="true">✦</span>'}<span class="fmeta">${esc([f.where,f.who].filter(Boolean).join(' · ')||'Trouvaille')}</span></button>`).join('')||'<p class="empty">Rien pour l\'instant. Ajoutez les cartes, lettres, clés ou bizarreries ramassées en route.</p>';
+ const hasPic=f=>/^data:image\/jpeg;base64,/.test(f.pic||'');const fs2=[...finds].sort((a,b)=>b.at-a.at);
+ $('finds').innerHTML=[...fs2.filter(hasPic),...fs2.filter(f=>!hasPic(f))].map(f=>hasPic(f)?`<button class="find" data-find="${esc(f.id)}"><span class="fban">${esc(f.name)}</span><img src="${f.pic}" alt=""><span class="fmeta">${esc([f.where,f.who].filter(Boolean).join(' · ')||'Trouvaille')}</span></button>`:`<button class="findl" data-find="${esc(f.id)}"><b>${esc(f.name)}</b><span>${esc([f.where,f.who].filter(Boolean).join(' · '))}</span></button>`).join('')||'<p class="empty">Rien pour l\'instant. Ajoutez les cartes, lettres, clés ou bizarreries ramassées en route.</p>';
  try{const v=V();$('mealInfo').textContent=`Chacun : ${r1v(v.ratNeed??0.5)} ration + ${r1v(v.need)} L · Tu : 1 fourrage + ${r1v(v.muleNeed)} L`}catch{}
+ try{renderAte()}catch{}
  try{const v=V(),pc=Math.max(0,Math.min(1,v.water/v.cap));$('supplies').innerHTML=`<div class="sup">${barrelSvg(pc)}<div><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L<div class="bar"><i style="width:${pc*100}%"></i></div><span class="note">Tonneau</span></div></div><div class="sup"><div style="flex:1"><b>${r1v(v.rations)}</b> rations${rIcons(v.rations,12)}<span class="note">Rations communes</span></div></div>`}catch{}
- $('lastTx').innerHTML=sorted.slice(0,5).map(txRow).join('')||'<p class="empty">La bourse est vide. Touchez « Ajouter » après votre premier butin.</p>';
- $('allTx').innerHTML=sorted.map(txRow).join('')||'<p class="empty">Aucun mouvement pour l\'instant.</p>';
- const used=['Tout',...CATS.filter(c=>items.some(i=>i.cat===c))];if(!used.includes(cat))cat='Tout';
- $('cats').innerHTML=used.length>2?used.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
- const hl=['Tous',...CARRIERS,...[...members].sort((a,b)=>a.at-b.at).map(m=>m.name),...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[])];if(!hl.includes(hold))hold='Tous';
- $('holders').innerHTML=hl.map(h=>`<button class="chip" aria-pressed="${h===hold}" data-hold="${esc(h)}">${esc(lbl(h))}</button>`).join('');
- const its=items.filter(i=>(cat==='Tout'||i.cat===cat)&&(hold==='Tous'||(i.holder||COMMON)===hold)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','fr'));
+  $('allTx').innerHTML=sorted.map(txRow).join('')||'<p class="empty">Aucun mouvement pour l\'instant.</p>';
+  const hl=['Tous',...CARRIERS,...[...members].sort((a,b)=>a.at-b.at).map(m=>m.name),...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[])];if(!hl.includes(hold))hold='Tous';
+ const wt0=wtAll();$('holdSel').innerHTML=hl.map(h=>`<option value="${esc(h)}" ${h===hold?'selected':''}>${esc(h==='Tous'?'Partout':lbl(h))}${h!=='Tous'&&wt0[h]?' ('+r1(wt0[h])+' kg)':''}</option>`).join('');
+ const its=items.filter(i=>hold==='Tous'||(i.holder||COMMON)===hold).sort((a,b)=>(a.name||'').localeCompare(b.name||'','fr'));
  const medal=v=>{v=+v||0;if(!v)return'';const [c,n,u]=v>=1?['',Math.round(v*100)/100,'po']:v>=.1?['sv',Math.round(v*10),'pa']:['cu',Math.round(v*100),'pc'];return `<span class="medal ${c}">${esc(String(n).replace('.',','))}<small>${u}</small></span>`};
- $('items').innerHTML=its.map(i=>`<div class="row">${medal(i.val)}<div class="main" data-edit="${esc(i.id)}" style="cursor:pointer"><div class="t">${esc(i.name)}<span class="tag">${esc(i.cat||'Autre')}</span></div><div class="m">${esc(lbl(i.holder||COMMON))}${+i.val?' · '+esc(i.val)+' po pièce':''}${+i.w?' · '+esc(i.w)+' kg':''}${i.note?' · '+esc(i.note):''}</div></div><div class="qty"><button data-q="-1" data-id="${esc(i.id)}" aria-label="Un de moins">−</button><b>${esc(i.qty)}</b><button data-q="1" data-id="${esc(i.id)}" aria-label="Un de plus">+</button></div></div>`).join('')||'<p class="empty">Aucun objet commun. Ajoutez la corde, les torches, les potions…</p>';
+ const iRow=i=>`<div class="row">${medal(i.val)}<div class="main" data-edit="${esc(i.id)}" style="cursor:pointer"><div class="t">${esc(i.name)}<span class="tag">${esc(i.cat||'Autre')}</span></div><div class="m">${esc(lbl(i.holder||COMMON))}${+i.val?' · '+esc(i.val)+' po pièce':''}${+i.w?' · '+esc(i.w)+' kg':''}${i.note?' · '+esc(i.note):''}</div></div><div class="qty"><button data-q="-1" data-id="${esc(i.id)}" aria-label="Un de moins">−</button><b>${esc(i.qty)}</b><button data-q="1" data-id="${esc(i.id)}" aria-label="Un de plus">+</button></div></div>`;
+ const grpH=h=>{const g=its.filter(i=>(i.holder||COMMON)===h),k=g.reduce((s,i)=>s+(+i.w||0)*(+i.qty||0),0);return `<div class="grp">${esc(lbl(h))}<span>${g.length} objet${g.length>1?'s':''}${k?' · '+r1(k)+' kg':''}</span></div>`};
+ $('items').innerHTML=(hold==='Tous'?hl.filter(h=>h!=='Tous'&&its.some(i=>(i.holder||COMMON)===h)).map(h=>grpH(h)+its.filter(i=>(i.holder||COMMON)===h).map(iRow).join('')).join(''):(its.length?grpH(hold):'')+its.map(iRow).join(''))||'<p class="empty">Aucun objet commun. Ajoutez la corde, les torches, les potions…</p>';
  const ms=[...members].sort((a,b)=>a.at-b.at);
  $('members').innerHTML=ms.map(m=>`<div class="row">${img(m.face,'av')}<div class="main t">${esc(m.name)}</div><button class="ghost" data-rmem="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">Retirer</button></div>`).join('')||'<p class="empty">Ajoutez les personnages du groupe.</p>';
  const me=ls.get('tresor-me')||'';
@@ -519,9 +537,7 @@ function render(){
  $('me').innerHTML=opts(me,'');
  if(!$('dCoins').open)$('cWho').innerHTML=opts(me,'');
  if(!$('dItem').open){const hs=[...CARRIERS,...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[]),...ms.map(m=>m.name)];$('iHolder').innerHTML=hs.map(n=>`<option value="${esc(n)}">${esc(lbl(n))}</option>`).join('')}
- const wt=wtAll();
- const r1=x=>(Math.round(x*10)/10).toLocaleString('fr-FR');
- $('load').innerHTML=loadRows();
+  $('load').innerHTML=loadRows();
  for(const h of CARRIERS){const e=$('cap'+h);if(document.activeElement!==e)e.value=cap[h]||''}
  if(typeof renderViv==='function')renderViv();
 }
@@ -539,7 +555,8 @@ function openCoins(m){mode=m;$('dcTitle').textContent=m==='add'?'Ajouter au tré
  $('dcNote').textContent=m==='add'?'Butin, récompense, vente d\'objets…':'Si la petite monnaie manque, une pièce plus grosse est cassée automatiquement.';
  $('cOk').textContent=m==='add'?'Ajouter':'Dépenser';COINS.forEach(c=>$('ci-'+c.k).value='');$('cLabel').value='';$('cErr').textContent='';
  render();$('dCoins').showModal()}
-$('bAdd').onclick=()=>openCoins('add');$('bPay').onclick=()=>openCoins('pay');
+$('bAdd').onclick=()=>openCoins('add');
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b)return;const i=$('ci-po');i.value=(Math.floor(+i.value||0))+(+b.dataset.qa)});$('bPay').onclick=()=>openCoins('pay');
 
 /* pay amount a (coins) from purse p, making change downward: pc<-pa<-po<-pp ; returns delta or null */
 function payDelta(p,a){const after={...p};for(const c of COINS)after[c.k]-=a[c.k]||0;
@@ -557,8 +574,9 @@ $('fCoins').addEventListener('submit',async e=>{e.preventDefault();
 
 /* ---------- undo tx ---------- */
 document.addEventListener('click',e=>{const u=e.target.closest('[data-undo]');if(!u)return;const t=tx.find(x=>x.id===u.dataset.undo);if(!t)return;
- pendingDel=t.id;$('cfTxt').textContent=(t.label||'Mouvement')+' : '+coinStr(t.c||{});$('dConfirm').showModal()});
-$('cfOk').onclick=async()=>{if(pendingDel)try{await del('tx',pendingDel)}catch{}pendingDel=null;$('dConfirm').close()};
+ pendingDel=t.id;askConfirm('Annuler ce mouvement ?',(t.label||'Mouvement')+' : '+coinStr(t.c||{}),'Oui, l\'annuler',async()=>{try{await del('tx',t.id)}catch{}})});
+let cfAct=null;function askConfirm(h,txt,ok,fn){$('cfH').textContent=h;$('cfTxt').textContent=txt;$('cfOk').textContent=ok;cfAct=fn;$('dConfirm').showModal()}
+$('cfOk').onclick=async()=>{const f=cfAct;cfAct=null;pendingDel=null;$('dConfirm').close();if(f)await f()};
 
 let etx=null;
 document.addEventListener('click',e=>{const m=e.target.closest('[data-etx]');if(!m)return;const t=tx.find(x=>x.id===m.dataset.etx);if(!t)return;etx=t;
@@ -600,13 +618,13 @@ $('iDel').onclick=async()=>{if(editId)try{await del('items',editId)}catch{}$('dI
 $('items').addEventListener('click',async e=>{const q=e.target.closest('[data-q]');if(q){const it=items.find(x=>x.id===q.dataset.id);if(!it)return;const {id,...rest}=it;
   const qty=Math.max(0,(+it.qty||0)+(+q.dataset.q));if(qty!==it.qty)try{await save('items',it.id,{...rest,qty})}catch{}return}
  const ed=e.target.closest('[data-edit]');if(ed)openItem(ed.dataset.edit)});
-$('holders').addEventListener('click',e=>{const c=e.target.closest('[data-hold]');if(c){hold=c.dataset.hold;render()}});
-$('cats').addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;render()}});
+$('holdSel').addEventListener('change',()=>{hold=$('holdSel').value;render()});
 
 /* ---------- members ---------- */
 $('fMem').addEventListener('submit',async e=>{e.preventDefault();const n=$('memName').value.trim().slice(0,40);if(!n||members.some(m=>m.name===n))return;
  try{await save('members',uid(),{name:n,at:Date.now()});$('memName').value=''}catch{}});
-$('members').addEventListener('click',async e=>{const b=e.target.closest('[data-rmem]');if(b)try{await del('members',b.dataset.rmem)}catch{}});
+$('members').addEventListener('click',e=>{const b=e.target.closest('[data-rmem]');if(!b)return;const m=members.find(x=>x.id===b.dataset.rmem);if(!m)return;
+ askConfirm('Retirer '+m.name+' ?','Son eau, ses rations et ses consommables seront effacés pour tout le groupe. Ses objets restent dans le matériel.','Oui, retirer',async()=>{try{await del('members',m.id)}catch{}})});
 for(const h of CARRIERS)$('cap'+h).addEventListener('change',async()=>{const v=Math.max(0,+$('cap'+h).value||0);const n={...cap,[h]:v};if(local){cap=n;render();return}try{await db.doc('settings/cap').set(n)}catch{}});
 $('me').onchange=()=>{ls.set('tresor-me',$('me').value);render()};
 
@@ -637,29 +655,29 @@ const goCommun=()=>{vtab='commun';try{localStorage.setItem('tresor-vtab','commun
 let mealUndo=null;
 /* un repas = besoins d'une journée : eau (need) + rations (ratNeed) par perso, eau + 1 fourrage pour Tu. Toujours tonneau avant outres, rations communes avant rations perso (choix d'Eugé) */
 async function groupMeal(src){if(!members.length)return '';const v=V(),rn=v.ratNeed??0.5,thirsty=[],hungry=[];
- mealUndo={viv:{...V()},ms:members.map(m=>({id:m.id,skin:+m.skin||0,rat:+m.rat||0}))};
+ mealUndo={viv:{...V()},ms:members.map(m=>({id:m.id,skin:+m.skin||0,rat:+m.rat||0,ate:+m.ate||0}))};const now=Date.now();
  for(const m of members){let need=v.need,sk=+m.skin||0;
   const take=k=>{if(k==='skin'){const x=Math.min(sk,need);sk-=x;need-=x}else{const x=Math.min(v.water,need);v.water-=x;need-=x}};
   if(src==='skin'){take('skin');take('barrel')}else{take('barrel');take('skin')}
   if(need>0.01)thirsty.push(m.name);
-  const f={};if(sk!==(+m.skin||0))f.skin=rnd(sk);
+  const f={ate:now};if(sk!==(+m.skin||0))f.skin=rnd(sk);
   let r=rn,mr=+m.rat||0;const fromC=Math.min(v.rations,r);v.rations-=fromC;r-=fromC;const fromMe=Math.min(mr,r);if(fromMe>0){f.rat=rnd(mr-fromMe);r-=fromMe}if(r>0.01)hungry.push(m.name);
-  if(Object.keys(f).length)try{await saveM(m,f)}catch{}}
+  try{await saveM(m,f)}catch{}}
  let mule='';if(v.muleNeed){if(v.water>=v.muleNeed)v.water-=v.muleNeed;else{v.water=0;mule='Tu a soif. '}}
  if(v.fodder>=1)v.fodder--;else{v.fodder=0;mule+='Tu n\'a plus de fourrage.'}
  await saveViv(v);
  const msg=[];if(mule)msg.push(mule.trim());if(thirsty.length)msg.push('Pas assez d\'eau pour : '+thirsty.join(', ')+'.');if(hungry.length)msg.push('Pas assez de rations pour : '+hungry.join(', ')+'.');if(!msg.length)msg.push('Tout le monde a bu et mangé, Tu aussi.');
  return msg.join(' ')}
-async function undoMeal(){const u=mealUndo;if(!u)return;mealUndo=null;for(const x of u.ms){const m=members.find(y=>y.id===x.id);if(m)try{await saveM(m,{skin:x.skin,rat:x.rat})}catch{}}await saveViv(u.viv);$('mealMsg').textContent='Repas annulé.'}
-$('meal').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await groupMeal('barrel');if(r){$('mealMsg').innerHTML=esc(r)+' <button class="lnk" id="mealUndo">Annuler</button>';$('mealMsg').classList.remove('hidden')}}finally{b.disabled=false}});
-$('mealMsg').addEventListener('click',e=>{if(e.target.id==='mealUndo')undoMeal()});
+async function undoMeal(){const u=mealUndo;if(!u)return;mealUndo=null;for(const x of u.ms){const m=members.find(y=>y.id===x.id);if(m)try{await saveM(m,{skin:x.skin,rat:x.rat,ate:x.ate||0})}catch{}}await saveViv(u.viv);$('mealMsg').textContent='Fin de journée annulée.';$('dayMsg').textContent='Fin de journée annulée.'}
+$('meal').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await groupMeal('barrel');if(r){$('mealMsg').innerHTML=esc('Une journée de plus sur la route. '+r)+' <button class="lnk" data-mealundo="1">Annuler</button>';$('mealMsg').classList.remove('hidden')}}finally{b.disabled=false}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-mealundo]'))undoMeal()});
 $('pickList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const m=members.find(x=>x.id===b.dataset.pick);if(!m)return;
  ls.set('tresor-me',m.name);ls.set('tresor-picked','1');vtab='m:'+m.id;ls.set('tresor-vtab',vtab);$('pick').classList.add('hidden');document.querySelector('nav button[data-v="vivres"]').click();render()});
 $('meReset').addEventListener('click',()=>{try{localStorage.removeItem('tresor-me');localStorage.removeItem('tresor-picked')}catch{}render()});
 $('pickSkip').addEventListener('click',()=>{ls.set('tresor-picked','1');$('pick').classList.add('hidden')});
 $('supplies').addEventListener('click',goCommun);$('supplies').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goCommun()}});
 try{$('txBox').open=localStorage.getItem('tresor-txopen')==='1'}catch{}
-try{if(localStorage.getItem('tresor-findopen')==='0')$('findBox').open=false}catch{}
+try{$('findBox').open=localStorage.getItem('tresor-findopen')==='1'}catch{}
 $('findBox').addEventListener('toggle',()=>{try{localStorage.setItem('tresor-findopen',$('findBox').open?'1':'0')}catch{}});
 $('txBox').addEventListener('toggle',()=>{try{localStorage.setItem('tresor-txopen',$('txBox').open?'1':'0')}catch{}});
 
@@ -705,18 +723,18 @@ function autonomy(v,ms){const n=ms.length;if(!n)return null;const water=v.water+
  const dw=need?water/need:Infinity,dr=(v.rations+ms.reduce((s,m)=>s+(+m.rat||0),0))/(n*(v.ratNeed||0.5));return{d:Math.floor(Math.min(dw,dr,v.muleNeed?v.fodder:Infinity)),dw,dr}}
 function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.floor(x):'∞';
  const consNames=[...new Set(ms.flatMap(m=>(m.cons||[]).map(c=>c.name)))];
- return `<div class="recap-hero"><div class="big"><b>${a?fl(a.d):'–'}</b> jour${a&&a.d>1?'s':''} d'autonomie</div><div class="note">${a?`Eau ${fl(a.dw)} j · rations ${fl(a.dr)} j · fourrage ${v.fodder} j`:'Ajoute les personnages dans l\'onglet Groupe.'}</div></div>
+ return `<div class="recap-hero"><div class="big"><b>${a?fl(a.d):'–'}</b> jour${a&&a.d>1?'s':''} d'autonomie</div><div class="note">${a?`Eau (tonneau + outres) ${fl(a.dw)} j · rations (communes + perso) ${fl(a.dr)} j · fourrage ${v.fodder} j`:'Ajoute les personnages dans l\'onglet Groupe.'}</div></div>
  <div class="viv">
  <div class="barrel-box">${barrelSvg(Math.max(0,Math.min(1,v.water/v.cap)))}<div><div class="big"><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L</div><div class="note">Tonneau (charrette)</div></div></div>
  <div class="ration-box"><div class="big"><b>${r1v(v.rations)}</b> rations communes</div>${rIcons(v.rations,30)}</div>
  </div>
- <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Eau</th><th>Rations</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
+ <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Outre</th><th>Rations perso</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
  ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${img(m.face,'av sm')}${esc(m.name)}</button></td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
  <tr><td><button class="lnk" data-vt="mule">${img('portraits/tu-visage.webp','av sm')}Tu</button></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
  </tbody></table></div>
  <div class="btn-row"><button data-w="full">Remplir le tonneau</button><button id="fillAll">Remplir toutes les outres</button></div>
- <div class="day"><button class="pri" id="endDay">Fin de journée de voyage</button>
- <p class="note">Chacun boit ${r1v(v.need)} L (outre puis tonneau) et mange 1 ration (les siennes puis les communes). Tu boit ${r1v(v.muleNeed)} L au tonneau et mange 1 fourrage.</p></div>`}
+ <div class="day"><button class="pri" id="endDay">🌙 Fin de journée</button>
+ <p class="note">Chacun boit ${r1v(v.need)} L (tonneau d'abord, puis son outre) et mange ${r1v(v.ratNeed??0.5)} ration (rations communes d'abord, puis les siennes). Tu boit ${r1v(v.muleNeed)} L au tonneau et mange 1 fourrage.</p></div>`}
 function panelCommun(v){return `<div class="viv">
  <div class="barrel-box">${barrelSvg(Math.max(0,Math.min(1,v.water/v.cap)))}<div><div class="note">Tonneau d'eau (L)</div>${ctr('v:water',v.water,1,[[-1,'−1 L'],[-10,'−10 L'],[10,'+10 L']],'/ '+r1v(v.cap)+' L')}<div class="btn-row"><button class="pri" data-w="full">Remplir</button></div></div></div>
  <div class="ration-box"><div class="note">Rations communes</div>${rIcons(v.rations,30)}${ctr('v:rations',v.rations,0.5,[[-0.5,'−½'],[-1,'−1'],[1,'+1'],[10,'+10']])}</div>
@@ -755,16 +773,18 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
   <div class="btns2 one"><button data-gerer="${esc(m.id)}" aria-expanded="${gerer===m.id}">Gérer · ＋ ajouter</button></div></div>
  </div>
  ${gerer===m.id?`<div class="ration-box" style="margin-top:8px"><div class="note">Ajouter un consommable</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}${cons.length?`<div class="btn-row">${cons.map(c=>`<button class="dang" data-rmc="${esc(m.id)}:${esc(c.id)}">✕ ${esc(c.name)}</button>`).join('')}</div>`:''}</div>`:''}
+ ${ateBox(m)}
  <div class="psec"><span class="pst">Ce que je porte</span><button class="lnk" data-goitems="${esc(m.name)}">${mine.length} objet${mine.length>1?'s':''}${kg?' · '+r1v(kg)+' kg':''} ▸</button></div>
  <div class="gear">${mine.map(i=>`<span>${esc(i.name)}${+i.qty>1?' ×'+esc(i.qty):''}</span>`).join('')||'<span class="note" style="border:0;background:none">Rien à son nom. Choisis « '+esc(m.name)+' » comme porteur dans Matériel.</span>'}</div>
  <div class="psec"><span class="pst">Raccourcis</span></div>
- <div class="gear"><button id="fillAll">💧 Remplir toutes les outres</button><button id="endDay">🌙 Fin de journée</button></div>`}
+ <div class="gear"><button id="fillAll">💧 Remplir toutes les outres</button></div>`}
 let gerer=null;
 function renderViv(){const v=V(),ms=msort();
  const meN=ls.get('tresor-me')||'',mo=[...ms.filter(m=>m.name===meN),...ms.filter(m=>m.name!==meN)];
- const tabs=[{id:'recap',l:'Récap'},...mo.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette',f:'portraits/tu-visage.webp'},{id:'commun',l:'Commun'}];
+ const tabs=[{id:'recap',l:'Récap'},...mo.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette',f:'portraits/tu-visage.webp'},{id:'commun',l:'Commun (tonneau et rations)',f:'portraits/tonneau.webp'}];
  const cur=tabs.some(t=>t.id===vtab)?vtab:'recap';
- $('vtabs').innerHTML=tabs.map(t=>`<button class="chip" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}">${img(t.f,'av xs')}${esc(t.l)}</button>`).join('');
+ const mcol=l=>PKBYNAME[l]||'#8a6a46';
+ $('vtabs').innerHTML=tabs.map(t=>{const ic=t.id!=='recap';return `<button class="chip${ic?' ico':''}" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}" aria-label="${esc(t.l)}" title="${esc(t.l)}">${ic?(img(t.f,'av xs'+(t.id==='commun'?' brlic':''))||`<span class="ini" style="background:${mcol(t.l)}">${esc((t.l||'?')[0])}</span>`):esc(t.l)}</button>`}).join('');
  const ae=document.activeElement;if(ae&&$('vpanel').contains(ae)&&ae.tagName==='INPUT')return;
  const m=cur.startsWith('m:')&&members.find(x=>'m:'+x.id===cur);
  $('vpanel').innerHTML=cur==='commun'?panelCommun(v):cur==='mule'?panelMule(v):m?panelPerso(v,m):panelRecap(v,ms)}
@@ -785,13 +805,36 @@ $('v-vivres').addEventListener('click',async e=>{const b=e.target.closest('butto
  if(b.dataset.rmc){const [mid,cid]=b.dataset.rmc.split(':'),m=members.find(x=>x.id===mid);if(m)try{await saveM(m,{cons:(m.cons||[]).filter(c=>c.id!==cid)})}catch{}return}
  if(b.dataset.goitems){hold=b.dataset.goitems;document.querySelector('nav button[data-v="materiel"]').click();render();return}
  if(b.id==='fillAll'){for(const m of members){const take=Math.min(v.skinCap-(+m.skin||0),v.water);if(take>0){v.water-=take;try{await saveM(m,{skin:rnd((+m.skin||0)+take)})}catch{}}}return saveViv(v)}
- if(b.id==='endDay'){const r=await groupMeal('barrel');if(r){$('dayMsg').textContent='Une journée de plus sur la route. '+r;$('dayMsg').classList.remove('hidden')}}});
+ if(b.id==='endDay'){const r=await groupMeal('barrel');if(r){$('dayMsg').innerHTML=esc('Une journée de plus sur la route. '+r)+' <button class="lnk" data-mealundo="1">Annuler</button>';$('dayMsg').classList.remove('hidden')}}});
 $('v-vivres').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.set){setK(t.dataset.set,+t.value||0).catch(()=>{});t.blur();return}
  if(t.dataset.vset){const v=V(),k=t.dataset.vset;v[k]=Math.max(k==='cap'?1:0,+t.value||0);if(k==='cap')v.water=Math.min(v.water,v.cap);saveViv(v);t.blur()}});
 $('v-vivres').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(e.target.id.startsWith('nc-')){e.target.parentElement.querySelector('[data-addc]').click()}else e.target.blur()}});
 $('v-vivres').addEventListener('focusout',()=>setTimeout(()=>{if(!$('vpanel').contains(document.activeElement))renderViv()},0));
+/* ---------- rations prises + rappel toutes les 30 min (idée d'Eugé) ---------- */
+const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+function ateBox(m){const t=+m.ate||0,ok=t&&sameDay(t,Date.now());
+ return `<div class="ate"><label><input type="checkbox" data-ate="${esc(m.id)}" ${ok?'checked':''}> Rations prises aujourd'hui <span class="note">${ok?'(à '+hm(t)+')':'(pas encore)'}</span></label></div>`}
+function meM(){const n=ls.get('tresor-me');return n&&members.find(m=>m.name===n)}
+function renderAte(){const m=meM();$('ate').outerHTML=m?ateBox(m).replace('class="ate"','id="ate" class="ate"'):'<div id="ate" class="ate"></div>'}
+async function setAte(id,on){const m=members.find(x=>x.id===id);if(m)try{await saveM(m,{ate:on?Date.now():0})}catch{}}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-ate]');if(c)setAte(c.dataset.ate,c.checked)});
+const RM=30*60*1000;
+function remindTick(){const m=meM();if(!m||document.hidden||!$('pick').classList.contains('hidden'))return;
+ const last=+ls.get('tresor-remind')||0,ate=+m.ate||0;if(Date.now()-last<RM)return;
+ if(!last){ls.set('tresor-remind',String(Date.now()));return}
+ if(Date.now()-ate<RM)return;
+ $('remind').classList.remove('hidden');try{navigator.vibrate&&navigator.vibrate(200)}catch{}}
+$('remYes').onclick=()=>{$('remind').classList.add('hidden');ls.set('tresor-remind',String(Date.now()));const m=meM();if(m)setAte(m.id,true)};
+$('remNo').onclick=()=>{$('remind').classList.add('hidden');ls.set('tresor-remind',String(Date.now()))};
+setInterval(remindTick,60000);document.addEventListener('visibilitychange',remindTick);
+/* hors ligne : les modifications sont gardées sur le téléphone et envoyées au retour du réseau */
+function netStatus(){if(!db)return;$('status').innerHTML=navigator.onLine?'Bourse commune, partagée avec le groupe.':'<span class="offline">Hors ligne : tes changements sont gardés et partis dès le retour du réseau.</span>'}
+addEventListener('online',netStatus);addEventListener('offline',netStatus);
 
+/* à l'ouverture, l'appareil retrouve son perso : on arrive directement sur sa fiche */
+let wentMine=false;function goMine(){if(wentMine)return;const m=meM();if(!m)return;wentMine=true;vtab='m:'+m.id;ls.set('tresor-vtab',vtab);document.querySelector('nav button[data-v="vivres"]').click()}
 render();
 
 /* ---------- boot db ---------- */
@@ -801,9 +844,9 @@ const timer=setTimeout(()=>{if(!db)goLocal('La sauvegarde partagée ne répond p
  if(!d){if(!local)goLocal('La base de données n\'est pas encore configurée. C\'est un mode essai : rien n\'est sauvegardé.');return}
  if(local)return;db=d;$('status').textContent='Bourse commune, partagée avec le groupe.';
  const sub=(col,set)=>{let t=setTimeout(()=>{$('status').textContent='La connexion est lente…'},10000);
-  db.collection(col).onSnapshot(s=>{clearTimeout(t);set(s.docs.map(x=>({...x.data(),id:x.id})));$('status').textContent='Bourse commune, partagée avec le groupe.';render()},
+  db.collection(col).onSnapshot(s=>{clearTimeout(t);set(s.docs.map(x=>({...x.data(),id:x.id})));netStatus();render()},
    err=>{clearTimeout(t);$('banner').textContent='Impossible de lire le trésor ('+(err?.message||'erreur')+').Vérifie ta connexion puis recharge la page.';$('banner').classList.remove('hidden')})};
- sub('tx',v=>tx=v);sub('finds',v=>finds=v);sub('vivres',v=>{viv=v.find(x=>x.id==='stock')||{}});sub('settings',v=>{cap=v.find(x=>x.id==='cap')||{}});sub('items',v=>items=v);sub('members',v=>members=v);
+ sub('tx',v=>tx=v);sub('finds',v=>finds=v);sub('vivres',v=>{viv=v.find(x=>x.id==='stock')||{}});sub('settings',v=>{cap=v.find(x=>x.id==='cap')||{}});sub('items',v=>items=v);sub('members',v=>{members=v;goMine()});
 })();
 }
 </script>
