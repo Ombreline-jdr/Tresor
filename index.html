@@ -277,7 +277,7 @@ body:not([data-v=tresor]) .sign h1{font-size:clamp(18px,5.4vw,24px)}
 input.bignum{width:2.9ch;field-sizing:content;min-width:1.6ch;text-align:right;min-height:40px;padding:2px 4px;border:1px dashed transparent;background:transparent;font-size:28px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 input.bignum:focus{border-color:var(--line);background:var(--bg)}
 input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.btns2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto}.btns2.one{grid-template-columns:1fr}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto}.btns2.one{grid-template-columns:1fr}.btns2+.btns2{margin-top:5px}.btns2 small{font-size:12px;opacity:.75}
 .btns2 button{min-height:42px;padding:4px 6px;font-size:15px}
 .olist{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px;font-size:15px}
 .orow{display:flex;align-items:center;gap:4px}.orow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -768,7 +768,7 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  <div class="tiles">
  <div class="tile"><div class="th">Eau<span>/ ${r1v(v.skinCap)} L</span></div><div class="trow">${skinSvg(esc(m.id),Math.max(0,Math.min(1,l/v.skinCap)))}${num(kS,l,0.5)}<small>L</small></div>${b2(kS,[-0.5,'Boire ½'],`<button class="pri" data-fill="${esc(m.id)}">Remplir</button>`)}</div>
  <div class="tile"><div class="th">Rations<span>perso</span></div><div class="trow col">${num(kR,rat,0.5)}${rIcons(rat,8)}</div>${b2(kR,[-0.5,'Manger ½'],`<button data-take="${esc(m.id)}">+1 commun</button>`)}</div>
- ${fls.map(c=>{const k='m:'+m.id+':c:'+c.id;return `<div class="tile"><div class="th">${esc(c.name)}</div><div class="trow">${img('portraits/carquois.webp','quiver')}${num(k,c.n,1)}</div>${b2(k,[-1,'−1'],`<button data-k="${esc(k)}" data-d="1">+1</button>`)}</div>`}).join('')}
+ ${fls.map(c=>{const k='m:'+m.id+':c:'+c.id;return `<div class="tile"><div class="th">${esc(c.name)}</div><div class="trow">${img('portraits/carquois.webp','quiver')}${num(k,c.n,1)}</div>${b2(k,[-1,'−1'],`<button data-k="${esc(k)}" data-d="1">+1</button>`)}${(()=>{const st=cartArrows().reduce((t,i)=>t+(+i.qty||0),0),n=+c.n||0;return `<div class="btns2 one"><button data-quiver="${esc(m.id)}:${esc(c.id)}" ${!st||n>=QUIVER?'disabled':''}>${n>=QUIVER?'Carquois plein':'Remplir de la charrette'} <small>(${st} en réserve)</small></button></div>`})()}</div>`}).join('')}
  <div class="tile"><div class="th">Autres</div><div class="olist">${oth.map(c=>{const k='m:'+m.id+':c:'+c.id;return `<div class="orow"><span>${esc(c.name)}</span><button data-k="${esc(k)}" data-d="-1" aria-label="${esc(c.name)} : un de moins">−</button><b>${r1v(+c.n||0)}</b><button data-k="${esc(k)}" data-d="1" aria-label="${esc(c.name)} : un de plus">+</button></div>`}).join('')||'<span class="note">Rien d\'autre pour l\'instant</span>'}</div>
   <div class="btns2 one"><button data-gerer="${esc(m.id)}" aria-expanded="${gerer===m.id}">Gérer · ＋ ajouter</button></div></div>
  </div>
@@ -779,6 +779,8 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  <div class="psec"><span class="pst">Raccourcis</span></div>
  <div class="gear"><button id="fillAll">💧 Remplir toutes les outres</button></div>`}
 let gerer=null;
+/* carquois : 20 flèches (règle du Manuel), rempli à partir des flèches rangées dans la charrette */
+const QUIVER=20;const cartArrows=()=>items.filter(i=>(i.holder||COMMON)==='Chariot'&&/fl[eè]ch/i.test(i.name||'')&&(+i.qty||0)>0);
 function renderViv(){const v=V(),ms=msort();
  const meN=ls.get('tresor-me')||'',mo=[...ms.filter(m=>m.name===meN),...ms.filter(m=>m.name!==meN)];
  const tabs=[{id:'recap',l:'Récap'},...mo.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette',f:'portraits/tu-visage.webp'},{id:'commun',l:'Commun (tonneau et rations)',f:'portraits/tonneau.webp'}];
@@ -795,6 +797,10 @@ $('v-vivres').addEventListener('click',async e=>{const b=e.target.closest('butto
  if(b.dataset.vt){vtab=b.dataset.vt;ls.set('tresor-vtab',vtab);$('dayMsg').classList.add('hidden');renderViv();return}
  if(b.dataset.zoom){return zoom(b.dataset.zoom)}
  if(b.dataset.gerer){gerer=gerer===b.dataset.gerer?null:b.dataset.gerer;renderViv();if(gerer)$('nc-'+gerer)?.focus();return}
+ if(b.dataset.quiver){const [mid,cid]=b.dataset.quiver.split(':'),m=members.find(x=>x.id===mid);if(!m)return;const c=(m.cons||[]).find(x=>x.id===cid);if(!c)return;
+  let need=Math.max(0,QUIVER-(+c.n||0)),got=0;for(const it of cartArrows()){if(need<=0)break;const t=Math.min(need,+it.qty||0);need-=t;got+=t;const {id,...rest}=it;try{await save('items',id,{...rest,qty:(+it.qty||0)-t})}catch{}}
+  if(got)try{await saveM(m,{cons:(m.cons||[]).map(x=>x.id===cid?{...x,n:(+x.n||0)+got}:x)})}catch{}
+  $('dayMsg').textContent=got?`${m.name} prend ${got} flèche${got>1?'s':''} dans la charrette.`:'Plus de flèches dans la charrette.';$('dayMsg').classList.remove('hidden');return}
  if(b.dataset.k){return setK(b.dataset.k,getK(b.dataset.k)+(+b.dataset.d)).catch(()=>{})}
  if(b.dataset.w==='full'){v.water=v.cap;return saveViv(v)}
  if(b.dataset.mw){if(!v.muleNeed||!v.water)return;v.water=Math.max(0,v.water-v.muleNeed);return saveViv(v)}
