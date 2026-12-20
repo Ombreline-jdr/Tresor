@@ -308,6 +308,11 @@ header .sub{margin:4px 0 0;font-size:14px}
 .ratimg{width:100%;max-width:150px;aspect-ratio:300/210;object-fit:contain;display:block}
 .rsup{flex-direction:column;justify-content:center;gap:2px;text-align:center}.rsup .ratimg{width:100%;max-width:110px;max-height:64px}.rtx{display:flex;align-items:baseline;gap:6px;justify-content:center}.rtx .note{font-size:13px}.rbx{display:flex;align-items:center;gap:10px}.rbx .ratimg{width:130px;flex:none}
 @media(max-height:780px){body[data-v=tresor] header{padding-top:10px}.purse{padding:2px 6px!important}.cpile{max-width:60px}.sup{padding:6px 10px}.acts button{min-height:40px}.meal{margin-top:6px}}
+
+.tile.wide{grid-column:1/-1;margin-top:8px}.pur{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pur .pc{display:flex;flex-direction:column;align-items:center}.pur img{width:56px;height:56px;object-fit:contain}
+.pur .bignum{width:100%;max-width:90px;text-align:center}.pur small{color:var(--mute);margin-top:-2px}
+.pcb{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;margin-top:4px}.pcb button{min-height:38px;padding:2px}
 </style>
 </head>
 <body data-v="tresor">
@@ -420,7 +425,7 @@ header .sub{margin:4px 0 0;font-size:14px}
 <input id="sAmt" type="number" min="0" step="0.01" inputmode="decimal">
 <div class="share" id="sRes"></div>
 <p class="err" id="sErr"></p>
-<div class="btns"><button type="button" class="ghost" data-close>Fermer</button><button class="pri" type="submit" id="sOk">Retirer les parts du trésor</button></div>
+<div class="btns"><button type="button" class="ghost" data-close>Fermer</button><button class="pri" type="submit" id="sOk">Verser les parts dans les bourses</button></div>
 </form></dialog>
 
 <dialog id="dItem"><form id="fItem" method="dialog">
@@ -618,7 +623,10 @@ $('fSplit').addEventListener('input',splitShow);
 $('fSplit').addEventListener('submit',async e=>{e.preventDefault();const r=splitCalc();if(!r.share||!r.names.length)return;
  let cp=r.share*r.names.length;const a={};for(const c of COINS){a[c.k]=Math.floor(cp/c.cp);cp%=c.cp}
  const d=payDelta(purse(),a);if(!d){$('sErr').textContent='Le trésor ne contient pas assez.';return}
- try{await save('tx',uid(),{c:d,label:'Partage : '+fmtCp(r.share)+' chacun ('+r.names.join(', ')+')',who:ls.get('tresor-me')||'',at:Date.now()});$('dSplit').close()}catch{$('sErr').textContent='Échec de l\'enregistrement.'}});
+ try{await save('tx',uid(),{c:d,label:'Partage : '+fmtCp(r.share)+' chacun ('+r.names.join(', ')+')',who:ls.get('tresor-me')||'',at:Date.now()});
+  let rc=r.share;const add={};for(const c of COINS){add[c.k]=Math.floor(rc/c.cp);rc%=c.cp}
+  for(const n of r.names){const m=members.find(x=>x.name===n);if(!m)continue;const pu={po:0,pa:0,pc:0,...(m.purse||{})};for(const k in add)pu[k]=(+pu[k]||0)+add[k];try{await saveM(m,{purse:pu})}catch{}}
+  $('dSplit').close()}catch{$('sErr').textContent='Échec de l\'enregistrement.'}});
 
 /* ---------- items ---------- */
 $('iCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
@@ -728,11 +736,12 @@ const MULE='<svg viewBox="0 0 80 60" aria-hidden="true" class="mule"><path d="M1
 function rIcons(n,max){n=+n||0;const f=Math.floor(n),h=n-f>=.5,k=Math.min(f,max);return `<div class="rations" aria-hidden="true">${'<i></i>'.repeat(k)}${h&&f<max?'<i class="h"></i>':''}${f>max?`<span>+${r1v(n-max)}</span>`:''}</div>`}
 /* counter: key, value, step, buttons [[delta,label]] */
 function ctr(key,val,step,btns,unit){return `<div class="ctr"><input data-set="${esc(key)}" type="number" min="0" step="${step}" inputmode="decimal" value="${rnd(+val||0)}" aria-label="Quantité">${unit?`<span class="note">${unit}</span>`:''}</div><div class="btn-row">${btns.map(([d,l])=>`<button data-k="${esc(key)}" data-d="${d}">${l}</button>`).join('')}</div>`}
-function getK(key){const v=V(),p=key.split(':');if(p[0]==='v')return +v[p[1]]||0;const m=members.find(x=>x.id===p[1]);if(!m)return 0;if(p[2]==='c')return +((m.cons||[]).find(c=>c.id===p[3])?.n)||0;return +m[p[2]]||0}
+function getK(key){const v=V(),p=key.split(':');if(p[0]==='v')return +v[p[1]]||0;const m=members.find(x=>x.id===p[1]);if(!m)return 0;if(p[2]==='c')return +((m.cons||[]).find(c=>c.id===p[3])?.n)||0;if(p[2]==='purse')return +(m.purse?.[p[3]])||0;return +m[p[2]]||0}
 async function setK(key,val){const v=V(),p=key.split(':');val=Math.max(0,rnd(val));
  if(p[0]==='v'){if(p[1]==='water')val=Math.min(val,v.cap);v[p[1]]=val;return saveViv(v)}
  const m=members.find(x=>x.id===p[1]);if(!m)return;
  if(p[2]==='c'){const cc=(m.cons||[]).find(c=>c.id===p[3]);if(cc&&/fl[eè]ch/i.test(cc.name))val=Math.min(val,QUIVER);const cons=(m.cons||[]).map(c=>c.id===p[3]?{...c,n:val}:c);return saveM(m,{cons})}
+ if(p[2]==='purse')return saveM(m,{purse:{po:0,pa:0,pc:0,...(m.purse||{}),[p[3]]:Math.floor(val)}});
  if(p[2]==='skin')val=Math.min(val,v.skinCap);return saveM(m,{[p[2]]:val})}
 function loadRows(){const wt=wtAll(),wc=wt.Chariot||0,wm=wt.Mule||0,w=wc+wm,c=+cap.Chariot||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">Tu & la charrette</div><div class="m ${over?'neg':''}">${r1v(w)} kg${c?' sur '+r1v(c)+' kg'+(over?' : trop chargé !':''):''}</div><div class="m">dont ${r1v(wc)} kg dans la charrette et ${r1v(wm)} kg sur Tu</div>${(()=>{try{const v=V();return `<div class="m">Charrette : eau du tonneau ${r1v(+v.water||0)} kg · fourrage ${r1v((+v.fodder||0)*5)} kg · rations ${r1v(+v.rations||0)} kg · objets ${r1v(Math.max(0,wc-(+v.water||0)-(+v.fodder||0)*5-(+v.rations||0)))} kg</div>`}catch{return ''}})()}</div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}
@@ -745,9 +754,9 @@ function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.fl
  <div class="barrel-box">${barrelSvg(Math.max(0,Math.min(1,v.water/v.cap)))}<div><div class="big"><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L</div><div class="note">Tonneau (charrette)</div></div></div>
  <div class="ration-box rbx">${ratImg(v.rations)}<div class="big"><b>${r1v(v.rations)}</b> rations communes</div></div>
  </div>
- <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Outre</th><th>Rations perso</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
- ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${img(m.face,'av sm')}${esc(m.name)}</button></td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
- <tr><td><button class="lnk" data-vt="mule">${img('portraits/tu-visage.webp','av sm')}Tu</button></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
+ <div class="scroll"><table class="rt"><thead><tr><th>Qui</th><th>Bourse</th><th>Outre</th><th>Rations perso</th>${consNames.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>
+ ${ms.map(m=>`<tr><td><button class="lnk" data-vt="m:${esc(m.id)}">${img(m.face,'av sm')}${esc(m.name)}</button></td><td style="white-space:nowrap">${esc(purseStr(m.purse))}</td><td class="${(+m.skin||0)<=0?'neg':''}">${r1v(+m.skin||0)} L</td><td class="${(+m.rat||0)<=0?'neg':''}">${r1v(+m.rat||0)}</td>${consNames.map(n=>{const c=(m.cons||[]).find(x=>x.name===n);return `<td>${c?r1v(+c.n||0):'–'}</td>`}).join('')}</tr>`).join('')}
+ <tr><td><button class="lnk" data-vt="mule">${img('portraits/tu-visage.webp','av sm')}Tu</button></td><td></td><td>${r1v(v.muleNeed)} L/j</td><td>${r1v(v.fodder)} fourrage</td>${consNames.map(()=>'<td></td>').join('')}</tr>
  </tbody></table></div>
  <div class="btn-row"><button data-w="full">Remplir le tonneau</button><button id="fillAll">Remplir toutes les outres</button></div>
  <div class="day"><button class="pri" id="endDay">🌙 Fin de journée</button>
@@ -792,12 +801,14 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
   <div class="btns2 one"><button data-gerer="${esc(m.id)}" aria-expanded="${gerer===m.id}">Gérer · ＋ ajouter</button></div></div>
  </div>
  ${gerer===m.id?`<div class="ration-box" style="margin-top:8px"><div class="note">Ajouter un consommable</div><div class="ctr"><input id="nc-${esc(m.id)}" placeholder="Ex. torches, potions…" autocomplete="off"><button data-addc="${esc(m.id)}">Ajouter</button></div>${hasFl?'':`<div class="btn-row"><button data-addfl="${esc(m.id)}">+ Flèches</button></div>`}${cons.length?`<div class="btn-row">${cons.map(c=>`<button class="dang" data-rmc="${esc(m.id)}:${esc(c.id)}">✕ ${esc(c.name)}</button>`).join('')}</div>`:''}</div>`:''}
+ <div class="tile wide"><div class="th">Ma bourse<span>sur moi</span></div><div class="pur">${COINS.map(c=>{const k='m:'+m.id+':purse:'+c.k;return `<div class="pc m-${c.k}"><img src="coins/${c.k}-${(+m.purse?.[c.k])>0?4:2}.webp" alt="" style="${(+m.purse?.[c.k])>0?'':'opacity:.35'}"><input class="bignum" data-set="${esc(k)}" type="number" min="0" step="1" inputmode="numeric" value="${+(m.purse?.[c.k])||0}" aria-label="${c.n}"><small>${c.k}</small><div class="pcb"><button data-k="${esc(k)}" data-d="-1" aria-label="${c.n} : un de moins">−</button><button data-k="${esc(k)}" data-d="1" aria-label="${c.n} : un de plus">+</button></div></div>`}).join('')}</div></div>
  ${ateBox(m)}
  <div class="psec"><span class="pst">Ce que je porte</span><button class="lnk" data-goitems="${esc(m.name)}">${mine.length} objet${mine.length>1?'s':''}${kg?' · '+r1v(kg)+' kg':''} ▸</button></div>
  <div class="gear">${mine.map(i=>`<span>${esc(i.name)}${+i.qty>1?' ×'+esc(i.qty):''}</span>`).join('')||'<span class="note" style="border:0;background:none">Rien à son nom. Choisis « '+esc(m.name)+' » comme porteur dans Matériel.</span>'}</div>
  <div class="psec"><span class="pst">Raccourcis</span></div>
  <div class="gear"><button id="fillAll">💧 Remplir toutes les outres</button></div>`}
 let gerer=null;
+const purseStr=pu=>{pu=pu||{};const t=COINS.filter(c=>+pu[c.k]).map(c=>(+pu[c.k]).toLocaleString('fr-FR')+' '+c.k).join(' ');return t||'0 po'};
 /* carquois : 20 flèches max pour Ombreline et le Pourfandeur (précisé par Eugé), rempli à partir des flèches rangées dans la charrette */
 const QUIVER=20;const cartArrows=()=>items.filter(i=>(i.holder||COMMON)==='Chariot'&&/fl[eè]ch/i.test(i.name||'')&&(+i.qty||0)>0);
 function renderViv(){const v=V(),ms=msort();
