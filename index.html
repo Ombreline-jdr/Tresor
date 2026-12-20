@@ -202,6 +202,25 @@ body:not([data-v=tresor]) .sign h1{font-size:clamp(18px,5.4vw,24px)}
 .hero{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--card) radial-gradient(circle at 50% 40%,#fff8e6 0,transparent 70%);border:2px solid var(--line);border-radius:18px;padding:12px 12px 6px;margin-bottom:12px;box-shadow:0 3px 0 rgba(120,90,40,.15)}
 .hero .full{max-height:340px;max-width:100%;object-fit:contain;border-radius:12px}
 .hero .pname{margin:8px 0 4px}
+.pick{position:fixed;inset:0;z-index:60;background:#efe4cc radial-gradient(120% 80% at 50% 0,#f7efdc,#e3d4b2);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.pickbox{width:min(560px,100%);text-align:center;color:#5a2e1c}
+.pkorn{color:#a8562f;font-size:18px}.pickbox small{display:block;font:15px "IM Fell English SC",serif;color:#8a6a46;letter-spacing:.08em}
+.pickbox h2{display:block;background:none;clip-path:none;padding:0;text-shadow:none;margin:2px 0 8px;font:400 clamp(20px,6.4vw,40px) "IM Fell English SC",serif;color:#9a3f24;white-space:nowrap}
+.pkline{display:flex;align-items:center;gap:10px;color:#8a6a46;font:16px "IM Fell English SC",serif;margin-bottom:14px}.pkline::before,.pkline::after{content:"";flex:1;height:1px;background:#b89a6c}
+.picklist{display:flex;justify-content:center;align-items:flex-end;gap:0;margin:0 -8px 18px;min-height:310px}
+.pkc{position:relative;flex:1;min-width:0;max-width:120px;height:300px;padding:0;border:0;background:none;border-radius:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;margin:0 -6px;transition:transform .15s}
+.pkbg{position:absolute;left:6%;right:6%;top:30px;bottom:34px;background:var(--c);opacity:.85;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.pkc.arch .pkbg{border-radius:60px 60px 0 0}.pkc.arch2 .pkbg{border-radius:60px 60px 0 0;top:44px}
+.pkc.rect .pkbg{top:12px}.pkc.tri .pkbg{top:0;clip-path:polygon(50% 0,100% 100%,0 100%);left:-6%;right:-6%}
+.pkc.dia .pkbg{top:20px;bottom:60px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);left:-4%;right:-4%}
+.pkimg{position:relative;width:118%;height:240px;object-fit:contain;object-position:bottom;margin-bottom:6px;filter:drop-shadow(0 3px 2px rgba(60,30,10,.3))}
+.pknone{display:flex;align-items:center;justify-content:center;font:400 54px "IM Fell English SC",serif;color:#fff8e6;width:100%}
+.pkic{position:absolute;top:4px;width:28px;height:28px;border-radius:50%;background:#f3e7cc;border:1.5px solid #9a3f24;color:#9a3f24;font-style:normal;font-size:14px;line-height:25px;z-index:2}
+.pkc.tri .pkic{top:60px}.pkc b{position:relative;font:400 13px/1.1 "IM Fell English SC",serif;color:#5a2e1c;background:#f3e7cc;border:1px solid #b89a6c;padding:3px 4px;max-width:96%;min-height:2.4em;display:flex;align-items:center;justify-content:center;z-index:2}
+.pkc.on{transform:translateY(-8px) scale(1.06);z-index:3}.pkc.on b{background:#9a3f24;color:#fff3de;border-color:#9a3f24}.pkc.on .pkbg{opacity:1;box-shadow:inset 0 0 0 3px #fff3de,0 0 0 3px #9a3f24}
+.pkgo{display:block;width:min(320px,100%);margin:0 auto 10px;padding:10px;font:400 24px "IM Fell English SC",serif;color:#9a3f24;background:#f3e7cc;border:2px solid #9a3f24;outline:1px solid #b89a6c;outline-offset:3px;border-radius:4px}
+.pkgo:disabled{opacity:.6;font-size:18px}
+#pickSkip{color:#8a6a46;font-weight:400}
 .meal{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px;text-align:center}.meal button{width:100%}
 #mealMsg{margin-top:8px}
 .supplies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px;cursor:pointer}
@@ -319,6 +338,7 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 </form>
 <label for="me">Sur cet appareil, je joue</label>
 <select id="me"></select>
+<button class="ghost" id="meReset" style="margin-top:8px">Choisir mon perso sur l'écran d'accueil</button>
 <h2>Tu la mule et la charrette</h2>
 <p class="note">Règles du Manuel : Tu porte 210 kg. Comme elle tire la charrette, elle déplace jusqu'à 5 fois plus, charrette comprise : 5 × 210 = 1 050 kg, moins les 100 kg de la charrette, soit <b>950 kg de chargement</b> en tout. Ce qui est sur son dos compte dans ce même total. L'eau du tonneau (1 kg par litre), le fourrage (5 kg par jour) et les rations communes (1 kg) comptent dans la charrette.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -331,6 +351,10 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 </main>
 
 <div id="zoom" class="zoom hidden" role="dialog" aria-label="Portrait en grand"><img alt=""><button aria-label="Fermer">✕</button></div>
+<div id="pick" class="pick hidden" role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="pickbox">
+<div class="pkorn">✦</div><small>Bienvenue dans</small><h2 id="pickT">le Tricompte des Aventuriers</h2><div class="pkline"><span>Qui es-tu ? Touche ton personnage</span></div>
+<div id="pickList" class="picklist"></div>
+<button class="lnk" id="pickSkip">Je regarde juste (MJ, invité…)</button></div></div>
 <div id="install" class="hidden" role="dialog" aria-label="Installer l'appli"><img src="icon-192.png" alt=""><div><b>Installer Trésor</b><br>Ajoute l'appli à ton écran d'accueil.</div><button class="ghost" id="instNo" aria-label="Plus tard">✕</button><button class="pri" id="instYes">Installer</button></div>
 <nav aria-label="Sections">
 <button data-v="tresor" aria-current="page"><img src="nav/tresor.webp" alt="" width="40" height="40">Trésor</button>
@@ -453,7 +477,12 @@ async function del(col,id){if(local){const a={tx,items,finds,members}[col],i=a.f
 function goLocal(msg){local=true;$('banner').textContent=msg;$('banner').classList.remove('hidden');$('status').textContent='Mode essai : rien n\'est sauvegardé.';render()}
 
 /* ---------- render ---------- */
+const PKSH=['arch','rect','tri','dia','arch2'],PKCOL=['#c8694a','#5f7f9e','#7f9a6a','#d1a24a','#5e8e88','#8a6a9e'],PKIC=['✦','❖','🔥','✧','☾','♣'];let pickSel=null;
+function showPick(){if(ls.get('tresor-me')||ls.get('tresor-picked')||!members.length){$('pick').classList.add('hidden');return}
+ $('pickList').innerHTML=msort().map((m,i)=>`<button class="pkc ${PKSH[i%PKSH.length]}${pickSel===m.id?' on':''}" data-pick="${esc(m.id)}" style="--c:${PKCOL[i%PKCOL.length]}" aria-pressed="${pickSel===m.id}"><span class="pkbg"></span>${img(m.img,'pkimg')||`<span class="pkimg pknone">${esc((m.name||'?')[0])}</span>`}<i class="pkic">${PKIC[i%PKIC.length]}</i><b>${esc(m.name)}</b></button>`).join('');
+ $('pick').classList.remove('hidden')}
 function render(){
+ try{showPick()}catch{}
  const p=purse();
  const tcp=cpOf(p)||1;$('purse').innerHTML=COINS.map(c=>`<div class="coin ${p[c.k]>0?'':'none'}">${coinSvg(c,p[c.k])}<b>${p[c.k].toLocaleString('fr-FR')}</b><span>${c.n}</span><div class="cbar" title="Part de la valeur"><i style="width:${Math.max(0,Math.min(100,p[c.k]*c.cp/tcp*100))}%;background:${c.f}"></i></div></div>`).join('');
  $('tot').textContent=fmtCp(cpOf(p));
@@ -616,6 +645,10 @@ async function groupMeal(src){if(!members.length)return '';const v=V(),rn=v.ratN
 async function undoMeal(){const u=mealUndo;if(!u)return;mealUndo=null;for(const x of u.ms){const m=members.find(y=>y.id===x.id);if(m)try{await saveM(m,{skin:x.skin,rat:x.rat})}catch{}}await saveViv(u.viv);$('mealMsg').textContent='Repas annulé.'}
 $('meal').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await groupMeal('barrel');if(r){$('mealMsg').innerHTML=esc(r)+' <button class="lnk" id="mealUndo">Annuler</button>';$('mealMsg').classList.remove('hidden')}}finally{b.disabled=false}});
 $('mealMsg').addEventListener('click',e=>{if(e.target.id==='mealUndo')undoMeal()});
+$('pickList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const m=members.find(x=>x.id===b.dataset.pick);if(!m)return;
+ ls.set('tresor-me',m.name);ls.set('tresor-picked','1');vtab='m:'+m.id;ls.set('tresor-vtab',vtab);$('pick').classList.add('hidden');document.querySelector('nav button[data-v="vivres"]').click();render()});
+$('meReset').addEventListener('click',()=>{try{localStorage.removeItem('tresor-me');localStorage.removeItem('tresor-picked')}catch{}render()});
+$('pickSkip').addEventListener('click',()=>{ls.set('tresor-picked','1');$('pick').classList.add('hidden')});
 $('supplies').addEventListener('click',goCommun);$('supplies').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goCommun()}});
 try{$('txBox').open=localStorage.getItem('tresor-txopen')==='1'}catch{}
 try{if(localStorage.getItem('tresor-findopen')==='0')$('findBox').open=false}catch{}
