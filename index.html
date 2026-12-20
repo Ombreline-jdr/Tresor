@@ -685,7 +685,7 @@ async function undoMeal(){const u=mealUndo;if(!u)return;mealUndo=null;for(const 
 $('meal').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await groupMeal('barrel');if(r){$('mealMsg').innerHTML=esc('Une journée de plus sur la route. '+r)+' <button class="lnk" data-mealundo="1">Annuler</button>';$('mealMsg').classList.remove('hidden')}}finally{b.disabled=false}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-mealundo]'))undoMeal()});
 $('pickList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const m=members.find(x=>x.id===b.dataset.pick);if(!m)return;
- ls.set('tresor-me',m.name);ls.set('tresor-picked','1');vtab='m:'+m.id;ls.set('tresor-vtab',vtab);$('pick').classList.add('hidden');document.querySelector('nav button[data-v="vivres"]').click();render()});
+ ls.set('tresor-me',m.name);ls.set('tresor-picked','1');vtab='m:'+m.id;ls.set('tresor-vtab',vtab);$('pick').classList.add('hidden');document.querySelector('nav button[data-v="tresor"]').click();render()});
 $('meReset').addEventListener('click',()=>{try{localStorage.removeItem('tresor-me');localStorage.removeItem('tresor-picked')}catch{}render()});
 $('pickSkip').addEventListener('click',()=>{ls.set('tresor-picked','1');$('pick').classList.add('hidden')});
 $('supplies').addEventListener('click',goCommun);$('supplies').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goCommun()}});
@@ -728,7 +728,7 @@ function getK(key){const v=V(),p=key.split(':');if(p[0]==='v')return +v[p[1]]||0
 async function setK(key,val){const v=V(),p=key.split(':');val=Math.max(0,rnd(val));
  if(p[0]==='v'){if(p[1]==='water')val=Math.min(val,v.cap);v[p[1]]=val;return saveViv(v)}
  const m=members.find(x=>x.id===p[1]);if(!m)return;
- if(p[2]==='c'){const cons=(m.cons||[]).map(c=>c.id===p[3]?{...c,n:val}:c);return saveM(m,{cons})}
+ if(p[2]==='c'){const cc=(m.cons||[]).find(c=>c.id===p[3]);if(cc&&/fl[eè]ch/i.test(cc.name))val=Math.min(val,QUIVER);const cons=(m.cons||[]).map(c=>c.id===p[3]?{...c,n:val}:c);return saveM(m,{cons})}
  if(p[2]==='skin')val=Math.min(val,v.skinCap);return saveM(m,{[p[2]]:val})}
 function loadRows(){const wt=wtAll(),wc=wt.Chariot||0,wm=wt.Mule||0,w=wc+wm,c=+cap.Chariot||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">Tu & la charrette</div><div class="m ${over?'neg':''}">${r1v(w)} kg${c?' sur '+r1v(c)+' kg'+(over?' : trop chargé !':''):''}</div><div class="m">dont ${r1v(wc)} kg dans la charrette et ${r1v(wm)} kg sur Tu</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}
@@ -792,7 +792,7 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  <div class="psec"><span class="pst">Raccourcis</span></div>
  <div class="gear"><button id="fillAll">💧 Remplir toutes les outres</button></div>`}
 let gerer=null;
-/* carquois : 20 flèches (règle du Manuel), rempli à partir des flèches rangées dans la charrette */
+/* carquois : 20 flèches max pour Ombreline et le Pourfandeur (précisé par Eugé), rempli à partir des flèches rangées dans la charrette */
 const QUIVER=20;const cartArrows=()=>items.filter(i=>(i.holder||COMMON)==='Chariot'&&/fl[eè]ch/i.test(i.name||'')&&(+i.qty||0)>0);
 function renderViv(){const v=V(),ms=msort();
  const meN=ls.get('tresor-me')||'',mo=[...ms.filter(m=>m.name===meN),...ms.filter(m=>m.name!==meN)];
@@ -858,7 +858,7 @@ function netStatus(){if(!db)return;$('status').innerHTML=navigator.onLine?'Bours
 addEventListener('online',netStatus);addEventListener('offline',netStatus);
 
 /* à l'ouverture, l'appareil retrouve son perso : on arrive directement sur sa fiche */
-let wentMine=false;function goMine(){if(wentMine)return;const m=meM();if(!m)return;wentMine=true;vtab='m:'+m.id;ls.set('tresor-vtab',vtab);document.querySelector('nav button[data-v="vivres"]').click()}
+let wentMine=false;function goMine(){if(wentMine)return;const m=meM();if(!m)return;wentMine=true;vtab='m:'+m.id;ls.set('tresor-vtab',vtab)}
 render();
 
 /* ---------- boot db ---------- */
