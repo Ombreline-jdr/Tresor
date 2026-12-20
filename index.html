@@ -817,7 +817,7 @@ function renderViv(){const v=V(),ms=msort();
  const tabs=[{id:'recap',l:'Récap'},...mo.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette',f:'portraits/tu-visage.webp'},{id:'commun',l:'Commun (tonneau et rations)',f:'portraits/tonneau.webp'}];
  const cur=tabs.some(t=>t.id===vtab)?vtab:'recap';
  const mcol=l=>PKBYNAME[l]||'#8a6a46';
- $('vtabs').innerHTML=tabs.map(t=>{const ic=t.id!=='recap';return `<button class="chip${ic?' ico':''}" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}" aria-label="${esc(t.l)}" title="${esc(t.l)}">${ic?(img(t.f,'av xs'+(t.id==='commun'?' brlic':''))||`<span class="ini" style="background:${mcol(t.l)}">${esc((t.l||'?')[0])}</span>`):esc(t.l)}</button>`}).join('');
+ $('vtabs').innerHTML=tabs.map(t=>{const ic=t.id!=='recap';return `<button class="chip${ic?' ico':''}" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}" aria-label="${esc(t.l)}" title="${esc(t.l)}">${ic?(img(t.f,'av xs'+(t.id==='commun'?' brlic':'')).replace('<img ',PKBYNAME[t.l]?'<img style="background:'+mcol(t.l)+'" ':'<img ')||`<span class="ini" style="background:${mcol(t.l)}">${esc((t.l||'?')[0])}</span>`):esc(t.l)}</button>`}).join('');
  const ae=document.activeElement;if(ae&&$('vpanel').contains(ae)&&ae.tagName==='INPUT')return;
  const m=cur.startsWith('m:')&&members.find(x=>'m:'+x.id===cur);
  $('vpanel').innerHTML=cur==='commun'?panelCommun(v):cur==='mule'?panelMule(v):m?panelPerso(v,m):panelRecap(v,ms)}
