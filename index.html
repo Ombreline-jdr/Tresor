@@ -317,10 +317,10 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 <label for="me">Sur cet appareil, je joue</label>
 <select id="me"></select>
 <h2>Tu la mule et la charrette</h2>
-<p class="note">Règles du Manuel : une mule porte 210 kg sur le dos. Une bête qui tire une charrette déplace jusqu'à 5 fois sa capacité, charrette comprise : 5 × 210 = 1 050 kg, moins les 100 kg de la charrette, soit <b>950 kg de chargement</b>. L'eau du tonneau (1 kg par litre), le fourrage (5 kg par jour) et les rations communes (1 kg) comptent dans la charrette.</p>
+<p class="note">Règles du Manuel : Tu porte 210 kg. Comme elle tire la charrette, elle déplace jusqu'à 5 fois plus, charrette comprise : 5 × 210 = 1 050 kg, moins les 100 kg de la charrette, soit <b>950 kg de chargement</b> en tout. Ce qui est sur son dos compte dans ce même total. L'eau du tonneau (1 kg par litre), le fourrage (5 kg par jour) et les rations communes (1 kg) comptent dans la charrette.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-<div><label for="capChariot">Charrette (kg)</label><input id="capChariot" type="number" min="0" inputmode="numeric"></div>
-<div><label for="capMule">Tu la mule (kg)</label><input id="capMule" type="number" min="0" inputmode="numeric"></div>
+<div style="grid-column:1/-1"><label for="capChariot">Chargement maximal de Tu & la charrette (kg)</label><input id="capChariot" type="number" min="0" inputmode="numeric"></div>
+<div class="hidden"><label for="capMule">Tu la mule (kg)</label><input id="capMule" type="number" min="0" inputmode="numeric"></div>
 </div>
 <h2>Taux de change</h2>
 <p class="note">1 po = 10 pa = 100 pc. Quand une dépense manque de petite monnaie, l'appli casse automatiquement une pièce plus grosse.</p>
@@ -491,8 +491,7 @@ function render(){
  if(!$('dItem').open){const hs=[...CARRIERS,...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[]),...ms.map(m=>m.name)];$('iHolder').innerHTML=hs.map(n=>`<option value="${esc(n)}">${esc(lbl(n))}</option>`).join('')}
  const wt=wtAll();
  const r1=x=>(Math.round(x*10)/10).toLocaleString('fr-FR');
- $('load').innerHTML=CARRIERS.map(h=>{const w=wt[h]||0,c=+cap[h]||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
-  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${lbl(h)}</div><div class="m ${over?'neg':''}">${r1(w)} kg${c?' sur '+r1(c)+' kg'+(over?' : trop chargé !':''):''}</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}).join('');
+ $('load').innerHTML=loadRows();
  for(const h of CARRIERS){const e=$('cap'+h);if(document.activeElement!==e)e.value=cap[h]||''}
  if(typeof renderViv==='function')renderViv();
 }
@@ -666,9 +665,8 @@ async function setK(key,val){const v=V(),p=key.split(':');val=Math.max(0,rnd(val
  const m=members.find(x=>x.id===p[1]);if(!m)return;
  if(p[2]==='c'){const cons=(m.cons||[]).map(c=>c.id===p[3]?{...c,n:val}:c);return saveM(m,{cons})}
  if(p[2]==='skin')val=Math.min(val,v.skinCap);return saveM(m,{[p[2]]:val})}
-function loadRows(){const wt=wtAll();
- return CARRIERS.map(h=>{const w=wt[h]||0,c=+cap[h]||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
-  return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${lbl(h)}</div><div class="m ${over?'neg':''}">${r1v(w)} kg${c?' sur '+r1v(c)+' kg'+(over?' : trop chargé !':''):''}</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}).join('')}
+function loadRows(){const wt=wtAll(),wc=wt.Chariot||0,wm=wt.Mule||0,w=wc+wm,c=+cap.Chariot||0,over=c&&w>c,pct=c?Math.min(100,w/c*100):0;
+ return `<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">Tu & la charrette</div><div class="m ${over?'neg':''}">${r1v(w)} kg${c?' sur '+r1v(c)+' kg'+(over?' : trop chargé !':''):''}</div><div class="m">dont ${r1v(wc)} kg dans la charrette et ${r1v(wm)} kg sur Tu</div></div>${c?`<div style="flex-basis:100%;height:8px;border-radius:9px;background:var(--bg)"><div style="width:${pct}%;height:100%;border-radius:9px;background:${over?'var(--red)':'var(--gold)'}"></div></div>`:''}</div>`}
 function autonomy(v,ms){const n=ms.length;if(!n)return null;const water=v.water+ms.reduce((s,m)=>s+(+m.skin||0),0);const need=n*v.need+v.muleNeed;
  const dw=need?water/need:Infinity,dr=(v.rations+ms.reduce((s,m)=>s+(+m.rat||0),0))/(n*(v.ratNeed||0.5));return{d:Math.floor(Math.min(dw,dr,v.muleNeed?v.fodder:Infinity)),dw,dr}}
 function panelRecap(v,ms){const a=autonomy(v,ms);const fl=x=>isFinite(x)?Math.floor(x):'∞';
