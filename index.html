@@ -477,9 +477,9 @@ async function del(col,id){if(local){const a={tx,items,finds,members}[col],i=a.f
 function goLocal(msg){local=true;$('banner').textContent=msg;$('banner').classList.remove('hidden');$('status').textContent='Mode essai : rien n\'est sauvegardé.';render()}
 
 /* ---------- render ---------- */
-const PKSH=['arch','rect','tri','dia','arch2'],PKCOL=['#c8694a','#5f7f9e','#7f9a6a','#d1a24a','#5e8e88','#8a6a9e'],PKIC=['✦','❖','🔥','✧','☾','♣'];let pickSel=null;const BUSTE={'portraits/ombreline.webp':'portraits/ombreline-buste.webp','portraits/pourfandeur.webp':'portraits/pourfandeur-buste.webp'};
+const PKSH=['arch','rect','tri','dia','arch2'],PKCOL=['#c8694a','#5f7f9e','#7f9a6a','#d1a24a','#5e8e88','#8a6a9e'],PKIC=['✦','❖','🔥','✧','☾','♣'];let pickSel=null;const PKBYNAME={'Ombreline':'#7f9a6a','Theodora':'#5f7f9e','Le pourfandeur':'#5e8e88','Nyx':'#d1a24a','Bagera':'#c8694a'};const BUSTE={'portraits/ombreline.webp':'portraits/ombreline-buste.webp','portraits/pourfandeur.webp':'portraits/pourfandeur-buste.webp'};
 function showPick(){if(ls.get('tresor-me')||ls.get('tresor-picked')||!members.length){$('pick').classList.add('hidden');return}
- $('pickList').innerHTML=msort().map((m,i)=>`<button class="pkc ${PKSH[i%PKSH.length]}${pickSel===m.id?' on':''}" data-pick="${esc(m.id)}" style="--c:${PKCOL[i%PKCOL.length]}" aria-pressed="${pickSel===m.id}"><span class="pkbg"></span>${img(BUSTE[m.img]||m.img,'pkimg')||`<span class="pkimg pknone">${esc((m.name||'?')[0])}</span>`}<i class="pkic">${PKIC[i%PKIC.length]}</i><b>${esc(m.name)}</b></button>`).join('');
+ $('pickList').innerHTML=msort().map((m,i)=>`<button class="pkc ${PKSH[i%PKSH.length]}${pickSel===m.id?' on':''}" data-pick="${esc(m.id)}" style="--c:${PKBYNAME[m.name]||PKCOL[i%PKCOL.length]}" aria-pressed="${pickSel===m.id}"><span class="pkbg"></span>${img(BUSTE[m.img]||m.img,'pkimg')||`<span class="pkimg pknone">${esc((m.name||'?')[0])}</span>`}<i class="pkic">${PKIC[i%PKIC.length]}</i><b>${esc(m.name)}</b></button>`).join('');
  $('pick').classList.remove('hidden')}
 function render(){
  try{showPick()}catch{}
