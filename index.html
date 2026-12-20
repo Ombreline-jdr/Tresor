@@ -737,7 +737,8 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  <div class="gear"><button id="fillAll">💧 Remplir toutes les outres</button><button id="endDay">🌙 Fin de journée</button></div>`}
 let gerer=null;
 function renderViv(){const v=V(),ms=msort();
- const tabs=[{id:'recap',l:'Récap'},...ms.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette',f:'portraits/tu-visage.webp'},{id:'commun',l:'Commun'}];
+ const meN=ls.get('tresor-me')||'',mo=[...ms.filter(m=>m.name===meN),...ms.filter(m=>m.name!==meN)];
+ const tabs=[{id:'recap',l:'Récap'},...mo.map(m=>({id:'m:'+m.id,l:m.name,f:m.face})),{id:'mule',l:'Tu & charrette',f:'portraits/tu-visage.webp'},{id:'commun',l:'Commun'}];
  const cur=tabs.some(t=>t.id===vtab)?vtab:'recap';
  $('vtabs').innerHTML=tabs.map(t=>`<button class="chip" role="tab" aria-pressed="${t.id===cur}" data-vt="${esc(t.id)}">${img(t.f,'av xs')}${esc(t.l)}</button>`).join('');
  const ae=document.activeElement;if(ae&&$('vpanel').contains(ae)&&ae.tagName==='INPUT')return;
