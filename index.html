@@ -77,6 +77,7 @@ main{padding:0 16px}
 .barrel-box{display:flex;gap:14px;align-items:center}
 .barrel-box svg{width:110px;flex:none}
 .barrel-box svg.brl{width:130px}
+.barrel-box svg.hay{width:120px}
 .sup svg.brl{width:68px}
 .big{font-size:20px}.big b{font-size:34px;color:var(--gold2);font-variant-numeric:tabular-nums}
 .btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -258,7 +259,7 @@ input.bignum::-webkit-inner-spin-button,input.bignum::-webkit-outer-spin-button{
 </head>
 <body data-v="tresor">
 <header><div>
-<div class="sign"><small>Bienvenue dans</small><h1>le Tricount des aventuriers</h1></div>
+<div class="sign"><small>Bienvenue dans</small><h1>le Tricompte des Aventuriers</h1></div>
 <p class="sub" id="status">Chargement de la bourse commune…</p>
 <div id="purse" class="purse" aria-label="Pièces du groupe"></div>
 <p class="total">Valeur totale : <b id="tot">0 po</b> <span class="note" id="totItems"></span></p>
@@ -697,11 +698,19 @@ function panelCommun(v){return `<div class="viv">
  <div><label for="vs-ratNeed">Rations par perso et par jour</label><input id="vs-ratNeed" data-vset="ratNeed" type="number" min="0" step="0.5" inputmode="decimal" value="${v.ratNeed}"></div>
  <div><label for="vs-muleNeed">Eau de Tu par jour (L)</label><input id="vs-muleNeed" data-vset="muleNeed" type="number" min="0" step="0.5" inputmode="decimal" value="${v.muleNeed}"></div>
  </div></details>`}
+function baleSvg(x,y){const O='#4a2e0c',st=[];for(let i=0;i<14;i++){const a=x+4+((i*37)%52),b=y+16+((i*23)%26);st.push(`M${a} ${b} l${(i%3)-1+3} ${-4-(i%4)}`)}
+ return `<g><path d="M${x} ${y+12} l14 -10 h46 l-14 10 z" fill="#f0cd6a" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x+46} ${y+12} l14 -10 v30 l-14 10 z" fill="#c6922f" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/><rect x="${x}" y="${y+12}" width="46" height="30" rx="3" fill="#e1b04a" stroke="${O}" stroke-width="1.4"/>
+ <path d="${st.join(' ')}" stroke="#a8761e" stroke-width="1" stroke-linecap="round"/><path d="M${x+6} ${y+20} h10 M${x+24} ${y+33} h12 M${x+8} ${y+37} h7 M${x+30} ${y+19} h9" stroke="#fbe7a6" stroke-width="1.1" stroke-linecap="round"/>
+ <path d="M${x+14} ${y+12} v30 M${x+32} ${y+12} v30 M${x+14} ${y+12} l14 -10 M${x+32} ${y+12} l14 -10" stroke="#7a4f1c" stroke-width="1.6"/>
+ <path d="M${x-2} ${y+20} l-4 -2 M${x-1} ${y+30} l-5 1 M${x+10} ${y+43} l-2 4 M${x+40} ${y+43} l2 4 M${x+20} ${y+2} l-2 -4 M${x+52} ${y-1} l3 -4" stroke="#c6922f" stroke-width="1.2" stroke-linecap="round"/></g>`}
+function haySvg(n){const k=n<=0?0:n<2?1:n<3?2:3;
+ if(!k)return `<svg viewBox="0 0 130 100" aria-hidden="true" class="hay"><rect x="30" y="40" width="60" height="34" rx="4" fill="none" stroke="#b39a6c" stroke-width="2" stroke-dasharray="5 4"/><text x="60" y="62" font-size="11" text-anchor="middle" fill="#7a6446">vide</text></svg>`;
+ const pos=[[6,54],[60,54],[33,22]].slice(0,k);return `<svg viewBox="0 0 130 100" aria-hidden="true" class="hay"><ellipse cx="66" cy="96" rx="58" ry="4" fill="#000" opacity=".15"/>${pos.map(([x,y])=>baleSvg(x,y)).join('')}</svg>`}
 function panelMule(v){const inCart=items.filter(i=>(i.holder||COMMON)==='Chariot'),onMule=items.filter(i=>i.holder==='Mule');
  const li=a=>a.length?a.map(i=>`${esc(i.name)} ×${esc(i.qty)}`).join(', '):'rien pour l\'instant';
  return `<div class="hero">${img('portraits/charrette.webp','full')}<h3 class="pname">Tu & la charrette</h3></div><div class="viv">
  <div class="barrel-box">${img('portraits/tu.webp','muleimg')}<div><div class="t big">Tu, la mule</div><div class="note">Boit ${r1v(v.muleNeed)} L par jour au tonneau</div><div class="btn-row"><button data-mw="1">Abreuver (−${r1v(v.muleNeed)} L)</button></div></div></div>
- <div class="ration-box"><div class="note">Fourrage (en jours)</div>${ctr('v:fodder',v.fodder,0.5,[[-1,'Nourrir (−1)'],[1,'+1'],[10,'+10']])}</div>
+ <div class="barrel-box">${haySvg(v.fodder)}<div><div class="note">Fourrage (en jours)</div>${ctr('v:fodder',v.fodder,0.5,[[-1,'Nourrir (−1)'],[1,'+1'],[10,'+10']])}</div></div>
  </div>
  <h3>Charge</h3><div class="list">${loadRows()}</div>
  <p class="note"><b>Dans la charrette :</b> ${li(inCart)}<br><b>Sur Tu :</b> ${li(onMule)}</p>
