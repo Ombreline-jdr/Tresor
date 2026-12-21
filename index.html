@@ -313,6 +313,17 @@ header .sub{margin:4px 0 0;font-size:14px}
 .pur .pc{display:flex;flex-direction:column;align-items:center}.pur img{width:56px;height:56px;object-fit:contain}
 .pur .bignum{width:100%;max-width:90px;text-align:center}.pur small{color:var(--mute);margin-top:-2px}
 .pcb{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;margin-top:4px}.pcb button{min-height:38px;padding:2px}
+
+/* pièces : même hauteur de pile pour po, pa et pc, pour que les nombres soient alignés */
+.purse .coin .cpile{width:68px;height:68px;max-width:none;aspect-ratio:auto;flex:none}
+.purse .coin>svg{width:auto;height:68px;max-width:none;flex:none}
+@media(max-height:780px){.purse .coin .cpile{width:58px;height:58px}.purse .coin>svg{height:58px}}
+
+/* barre du bas : léger rétro-éclairage doré derrière l'icône de l'onglet actif seulement */
+nav button[aria-current=page]::before{top:-4px;left:50%;width:64px;height:56px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,120,.7),rgba(255,190,80,.3) 55%,transparent 100%);z-index:0}
+nav button img{position:relative;z-index:1}
+nav button[aria-current=page] img{filter:drop-shadow(0 0 5px rgba(255,205,110,.85)) drop-shadow(0 0 12px rgba(255,180,70,.45)) drop-shadow(0 2px 1px rgba(0,0,0,.35));opacity:1}
+nav button[aria-current=page]{text-shadow:0 0 6px rgba(255,200,90,.6)}
 </style>
 </head>
 <body data-v="tresor">
