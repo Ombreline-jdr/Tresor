@@ -354,6 +354,13 @@ body:not([data-v=tresor]) .sign h1{font-size:clamp(13px,4.5vw,28px)}
 .acts button:active{filter:brightness(.9)}
 #cartArrows img{filter:drop-shadow(0 0 3px rgba(255,230,170,.9)) drop-shadow(0 0 6px rgba(255,220,150,.5))}
 #meal,#endDay{border-width:8px 44px;border-image:url(portraits/btn-vert-long.webp) 28 150 fill / 9px 46px stretch;min-height:50px}
+.vt .chip.ico{position:relative;width:50px;height:41px;min-height:0;margin:0 -3px;box-shadow:none!important;display:block;flex:none}
+.vt .chip.ico::after{content:"";position:absolute;inset:0;background:url(portraits/medaillon.webp) center/100% 100% no-repeat;pointer-events:none}
+.vt .chip.ico .av.xs,.vt .chip.ico .ini{position:absolute;width:31px;height:31px;left:51.3%;top:49.2%;transform:translate(-50%,-50%);border:0;margin:0}
+.vt .chip.ico[aria-pressed=true]{filter:drop-shadow(0 0 4px #ffd36a) drop-shadow(0 0 2px #ffd36a)}
+.vt .chip.ico[aria-pressed=false]{filter:saturate(.85)}
+.vt{gap:2px;justify-content:space-between}.vt .chip:not(.ico){padding:3px 6px;font-size:12px;align-self:center}.vt .chip.ico{width:48px;height:39px;margin:0 -3px}.vt .chip.ico .av.xs,.vt .chip.ico .ini{width:30px;height:30px}
+@media(max-width:380px){.vt .chip.ico{width:44px;height:36px}.vt .chip.ico .av.xs,.vt .chip.ico .ini{width:27px;height:27px}.vt .chip:not(.ico){padding:3px 4px;font-size:11px}}
 </style>
 </head>
 <body data-v="tresor">
