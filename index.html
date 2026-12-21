@@ -331,6 +331,15 @@ nav button[aria-current=page]{text-shadow:0 0 6px rgba(255,200,90,.6)}
 .sign h1{color:#3b2009;font-size:clamp(13px,4.5vw,28px);text-shadow:0 1px 0 rgba(255,240,200,.45);line-height:1.15}
 body:not([data-v=tresor]) .sign{aspect-ratio:1100/229;padding:0 13%}
 body:not([data-v=tresor]) .sign h1{font-size:clamp(13px,4.5vw,28px)}
+
+/* cadres peints d'Eugé : carré (eau, rations, tuiles de la fiche) et rectangle (flèches, bandeaux) */
+.sup,.tiles .tile,.tile.wide{background:none;box-shadow:none;border-radius:0;border:20px solid transparent;border-image:url(portraits/cadre-carre.webp) 120 fill / 22px / 3px stretch;padding:0 2px}
+.carr,.ate,.recap-hero,.barrel-box,.ration-box{background:none;box-shadow:none;border-radius:0;border:14px solid transparent;border-width:14px 26px;border-image:url(portraits/cadre-rect.webp) 45 100 fill / 16px 30px / 3px 4px stretch;padding:0}
+#meal,#endDay{background:none;border:0 solid transparent;border-width:0 40px;border-image:url(portraits/bouton-bois.webp) 0 130 fill / 0 40px stretch;border-radius:0;color:#fff3d6;text-shadow:0 1px 2px #000,0 0 6px #000;font-weight:700;min-height:48px;padding:0 4px;box-shadow:none;letter-spacing:.3px}
+#meal:active,#endDay:active{filter:brightness(.9)}
+@media(max-height:780px){.sup,.tiles .tile,.tile.wide{border-width:14px;border-image-width:16px}.carr,.ate,.barrel-box,.ration-box{border-width:10px 22px;border-image-width:12px 26px}#meal{min-height:42px}}
+.sup{gap:6px}.sup svg.brl{width:58px}.sup>div{min-width:0}.sup b{font-size:21px}.sup .unit{white-space:nowrap}
+.tiles .tile,.tile.wide{padding:8px 4px 4px}
 </style>
 </head>
 <body data-v="tresor">
@@ -562,7 +571,7 @@ function render(){
  $('finds').innerHTML=[...fs2.filter(hasPic),...fs2.filter(f=>!hasPic(f))].map(f=>hasPic(f)?`<button class="find" data-find="${esc(f.id)}"><span class="fban">${esc(f.name)}</span><img src="${f.pic}" alt=""><span class="fmeta">${esc([f.where,f.who].filter(Boolean).join(' · ')||'Trouvaille')}</span></button>`:`<button class="findl" data-find="${esc(f.id)}"><b>${esc(f.name)}</b><span>${esc([f.where,f.who].filter(Boolean).join(' · '))}</span></button>`).join('')||'<p class="empty">Rien pour l\'instant. Ajoutez les cartes, lettres, clés ou bizarreries ramassées en route.</p>';
  try{const v=V();$('mealInfo').textContent=`Chacun : ${r1v(v.ratNeed??0.5)} ration + ${r1v(v.need)} L · Tu : 1 fourrage + ${r1v(v.muleNeed)} L`}catch{}
  try{renderCartArrows()}catch{}
- try{const v=V(),pc=Math.max(0,Math.min(1,v.water/v.cap));$('supplies').innerHTML=`<div class="sup">${barrelSvg(pc)}<div><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L<div class="bar"><i style="width:${pc*100}%"></i></div><span class="note">Tonneau</span></div></div><div class="sup rsup">${ratImg(v.rations)}<div class="rtx"><b>${r1v(v.rations)}</b><span class="note">rations communes</span></div></div>`}catch{}
+ try{const v=V(),pc=Math.max(0,Math.min(1,v.water/v.cap));$('supplies').innerHTML=`<div class="sup">${barrelSvg(pc)}<div><span class="unit"><b>${r1v(v.water)}</b> / ${r1v(v.cap)} L</span><div class="bar"><i style="width:${pc*100}%"></i></div><span class="note">Tonneau</span></div></div><div class="sup rsup">${ratImg(v.rations)}<div class="rtx"><b>${r1v(v.rations)}</b><span class="note">rations communes</span></div></div>`}catch{}
   $('allTx').innerHTML=sorted.map(txRow).join('')||'<p class="empty">Aucun mouvement pour l\'instant.</p>';
   const hl=['Tous',...CARRIERS,...[...members].sort((a,b)=>a.at-b.at).map(m=>m.name),...(items.some(i=>i.holder===LEGACY)?[LEGACY]:[])];if(!hl.includes(hold))hold='Tous';
  const wt0=wtAll();$('holdSel').innerHTML=hl.map(h=>`<option value="${esc(h)}" ${h===hold?'selected':''}>${esc(h==='Tous'?'Partout':lbl(h))}${h!=='Tous'&&wt0[h]?' ('+r1(wt0[h])+' kg)':''}</option>`).join('');
