@@ -354,13 +354,12 @@ body:not([data-v=tresor]) .sign h1{font-size:clamp(13px,4.5vw,28px)}
 .acts button:active{filter:brightness(.9)}
 #cartArrows img{filter:drop-shadow(0 0 3px rgba(255,230,170,.9)) drop-shadow(0 0 6px rgba(255,220,150,.5))}
 #meal,#endDay{border-width:8px 44px;border-image:url(portraits/btn-vert-long.webp) 28 150 fill / 9px 46px stretch;min-height:50px}
-.vt .chip.ico{position:relative;width:50px;height:41px;min-height:0;margin:0 -3px;box-shadow:none!important;display:block;flex:none}
-.vt .chip.ico::after{content:"";position:absolute;inset:0;background:url(portraits/medaillon.webp) center/100% 100% no-repeat;pointer-events:none}
-.vt .chip.ico .av.xs,.vt .chip.ico .ini{position:absolute;width:31px;height:31px;left:51.3%;top:49.2%;transform:translate(-50%,-50%);border:0;margin:0}
-.vt .chip.ico[aria-pressed=true]{filter:drop-shadow(0 0 4px #ffd36a) drop-shadow(0 0 2px #ffd36a)}
-.vt .chip.ico[aria-pressed=false]{filter:saturate(.85)}
-.vt{gap:2px;justify-content:space-between}.vt .chip:not(.ico){padding:3px 6px;font-size:12px;align-self:center}.vt .chip.ico{width:48px;height:39px;margin:0 -3px}.vt .chip.ico .av.xs,.vt .chip.ico .ini{width:30px;height:30px}
-@media(max-width:380px){.vt .chip.ico{width:44px;height:36px}.vt .chip.ico .av.xs,.vt .chip.ico .ini{width:27px;height:27px}.vt .chip:not(.ico){padding:3px 4px;font-size:11px}}
+.pmed{position:relative;display:block;width:104px;height:84px;flex:none;margin:-6px -4px -6px -6px}
+.pmed::after{content:"";position:absolute;inset:0;background:url(portraits/medaillon.webp) center/100% 100% no-repeat;pointer-events:none;z-index:1}
+.pmed>*{position:absolute!important;left:51.3%;top:49.2%;transform:translate(-50%,-50%)}
+.pmed .pface{width:64px;height:64px;border:0}
+.pmed .zoomable::after{display:none}.pmed:has(.zoomable)::before{content:"⤢";position:absolute;right:2px;bottom:4px;z-index:2;width:22px;height:22px;border-radius:50%;background:var(--forest);color:#f6eedd;font-size:13px;line-height:22px;text-align:center;pointer-events:none}
+.pini{display:grid!important;place-items:center;color:#fff;font:700 28px "IM Fell English SC",serif}
 </style>
 </head>
 <body data-v="tresor">
@@ -842,7 +841,7 @@ function panelPerso(v,m){const l=+m.skin||0,cons=m.cons||[],hasFl=cons.some(c=>/
  const num=(key,val,step)=>`<input class="bignum" data-set="${esc(key)}" type="number" min="0" step="${step}" inputmode="decimal" value="${rnd(+val||0)}" aria-label="Quantité">`;
  const b2=(key,x,y)=>`<div class="btns2"><button data-k="${esc(key)}" data-d="${x[0]}">${x[1]}</button>${y}</div>`;
  const kS='m:'+m.id+':skin',kR='m:'+m.id+':rat';
- return `<div class="pid">${m.img?`<button class="zoomable" data-zoom="${esc(m.img)}" aria-label="Voir le portrait de ${esc(m.name)} en grand">${tint(img(m.face||m.img,'pface'),m.name)}</button>`:tint(img(m.face,'pface'),m.name)}<div><h3 class="pname">${esc(m.name)}</h3><div class="pills"><span class="pill${rat<1?' warn':''}">${rat<1?'Plus de ration':'≈ '+Math.floor(rat)+' jour'+(rat>=2?'s':'')+' de rations'}</span>${wp}</div></div></div>
+ return `<div class="pid"><span class="pmed">${m.img?`<button class="zoomable" data-zoom="${esc(m.img)}" aria-label="Voir le portrait de ${esc(m.name)} en grand">${tint(img(m.face||m.img,'pface'),m.name)}</button>`:(tint(img(m.face,'pface'),m.name)||`<span class="pface pini" style="background:${PKBYNAME[m.name]||'#8a6a46'}">${esc((m.name||'?')[0])}</span>`)}</span><div><h3 class="pname">${esc(m.name)}</h3><div class="pills"><span class="pill${rat<1?' warn':''}">${rat<1?'Plus de ration':'≈ '+Math.floor(rat)+' jour'+(rat>=2?'s':'')+' de rations'}</span>${wp}</div></div></div>
  <div class="tiles">
  <div class="tile"><div class="th">Eau<span>/ ${r1v(v.skinCap)} L</span></div><div class="trow">${skinSvg(esc(m.id),Math.max(0,Math.min(1,l/v.skinCap)))}${num(kS,l,0.5)}<small>L</small></div>${b2(kS,[-0.5,'Boire ½'],`<button class="pri" data-fill="${esc(m.id)}">Remplir</button>`)}</div>
  <div class="tile"><div class="th">Rations<span>perso</span></div><div class="trow col">${num(kR,rat,0.5)}${rIcons(rat,8)}</div>${b2(kR,[-0.5,'Manger ½'],`<button data-take="${esc(m.id)}">+1 commun</button>`)}</div>
