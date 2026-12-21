@@ -324,6 +324,13 @@ nav button[aria-current=page]::before{top:-4px;left:50%;width:64px;height:56px;t
 nav button img{position:relative;z-index:1}
 nav button[aria-current=page] img{filter:drop-shadow(0 0 5px rgba(255,205,110,.85)) drop-shadow(0 0 12px rgba(255,180,70,.45)) drop-shadow(0 2px 1px rgba(0,0,0,.35));opacity:1}
 nav button[aria-current=page]{text-shadow:0 0 6px rgba(255,200,90,.6)}
+
+/* bandeau parchemin d'Eugé pour le titre */
+.sign,body:not([data-v=tresor]) .sign{background:url(portraits/bandeau.webp) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;aspect-ratio:1100/229;padding:0 13%;display:flex;flex-direction:column;justify-content:center;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.sign small{color:#5a3a1c;font:italic 400 clamp(11px,3.4vw,16px) "IM Fell English SC",serif;line-height:1.1}
+.sign h1{color:#3b2009;font-size:clamp(13px,4.5vw,28px);text-shadow:0 1px 0 rgba(255,240,200,.45);line-height:1.15}
+body:not([data-v=tresor]) .sign{aspect-ratio:1100/229;padding:0 13%}
+body:not([data-v=tresor]) .sign h1{font-size:clamp(13px,4.5vw,28px)}
 </style>
 </head>
 <body data-v="tresor">
