@@ -340,6 +340,19 @@ body:not([data-v=tresor]) .sign h1{font-size:clamp(13px,4.5vw,28px)}
 @media(max-height:780px){.sup,.tiles .tile,.tile.wide{border-width:14px;border-image-width:16px}.carr,.ate,.barrel-box,.ration-box{border-width:10px 22px;border-image-width:12px 26px}#meal{min-height:42px}}
 .sup{gap:6px}.sup svg.brl{width:58px}.sup>div{min-width:0}.sup b{font-size:21px}.sup .unit{white-space:nowrap}
 .tiles .tile,.tile.wide{padding:8px 4px 4px}
+#cartArrows.carr{display:block;position:relative;border:0;border-image:none;background:url(portraits/barre-fleches.webp) center/100% 100% no-repeat;aspect-ratio:723/150;padding:0;margin-top:8px;filter:drop-shadow(0 2px 2px rgba(60,35,10,.25))}
+#cartArrows img{position:absolute;left:8.2%;top:14%;width:12.5%;height:72%;object-fit:contain}
+#cartArrows .cat{position:absolute;left:24.5%;right:47.5%;top:50%;transform:translateY(-50%);line-height:1.05;font-size:13px}
+#cartArrows .cat b{font-size:22px;margin-right:3px}#cartArrows .cat .note{display:block;font-size:11px}
+#cartArrows .cab{position:absolute;inset:0;display:block}
+#cartArrows .cab button{position:absolute;top:29%;height:49%;width:9.4%;min-height:0;padding:0;background:none;border:0;box-shadow:none;border-radius:8px;font:700 15px 'Alegreya Sans';color:#4a2c0e}
+#cartArrows .cab button:active{background:rgba(120,80,20,.18)}
+#cartArrows .cab button:nth-child(1){left:53.7%}#cartArrows .cab button:nth-child(2){left:64.1%}#cartArrows .cab button:nth-child(3){left:74.6%}#cartArrows .cab button:nth-child(4){left:85.2%}
+.sup{border:18px solid transparent;border-image:url(portraits/cadre-vivres.webp) 62 fill / 20px / 2px stretch}
+.acts button{background:none;box-shadow:none;border-radius:0;border:0 solid transparent;border-width:6px 22px;border-image:url(portraits/btn-parch.webp) 40 70 fill / 12px 26px stretch;color:#3b2408;font-weight:700;padding:0}
+.acts button.pri{border-image-source:url(portraits/btn-vert.webp);color:#fff3d6;text-shadow:0 1px 2px #000}
+.acts button:active{filter:brightness(.9)}
+#cartArrows img{filter:drop-shadow(0 0 3px rgba(255,230,170,.9)) drop-shadow(0 0 6px rgba(255,220,150,.5))}
 </style>
 </head>
 <body data-v="tresor">
